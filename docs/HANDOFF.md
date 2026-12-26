@@ -10,7 +10,7 @@
 
 ## 預覽編號
 
-- 正式發布前預覽版號：`v001`（畫面顯示 `v001 · Beta by TaiOne`，`version.js` 為 `const RELEASE = 'v001';`）。
+- 正式發布版號：`v001`（畫面顯示 `v001 · Beta by TaiOne`，`version.js` 為 `const RELEASE = 'v001';`）。
 
 ## 歷史版本
 
@@ -22,8 +22,8 @@
 
 ## 共用測試清單與公開目錄
 
-- **Local 測試清單**：發布後透過 `catalog.mjs --add` / `--refresh` 登記同步。
-- **GitHub 公開目錄（`webApps`）**：以 `node tools/publish-app.mjs de-kleinunternehmer --publish --queue` 投遞佇列（標記 `(A)` 類 `data-region="DE"` 與 `Beta`）。
+- **Local 測試清單**：已透過 `node tools/catalog.mjs --add de-kleinunternehmer "§19 Rechner (DE)"` 登記至 `catalog.local`（4417 服務未啟動，待開啟時自動刷新）。
+- **GitHub 公開目錄（`webApps`）**：已透過 `node tools/publish-app.mjs de-kleinunternehmer --publish --queue` / `--sync --queue` 投遞至 `directory_queue`（標記 `(A)` 類 `data-region="DE"` 與 `Beta`），待 `webApps` 專屬窗口執行 `directory-queue.mjs flush` 批次收錄。
 
 ## 本機預覽、測試、建置及發布指令
 
@@ -38,13 +38,12 @@ node tools/preview.mjs
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 
-- **儲存庫**：`peterkuo/de-kleinunternehmer`（public, branch `main`, Pages `/`）
+- **儲存庫**：`https://github.com/peterkuo/de-kleinunternehmer`（public, branch `main`, Pages `/`）
 - **正式網址**：`https://peterkuo.github.io/de-kleinunternehmer/`
-- **目前推送狀態**：本機已驗收完畢，即將執行 `gh-throttle.mjs` 檢查並建倉推送（若遇速率限制則留存乾淨 commit 與一鍵補推指令於此）。
+- **線上部署狀態**：GitHub Pages 已啟用並部署成功（deployment `8856810981` `state: success`）。註：本機 CLI 環境對 `peterkuo.github.io:443` 連線逾時，已改透過 GitHub API 及 GitHub Actions CI 驗證部署狀態。
 
 ## 已測項目與結果
 
-- `node tools/prepare-preview.mjs`：PASS（產出 `v001` 與 `offline.html`）
 - `node --test tools/verify.mjs`：20/20 PASS（含 `de`/`en` 回退、離線單檔、`sw.js` 預快取、GoatCounter、18 語公開名稱、§19 25k/100k、IBAN MOD-97、EPC069-12）
 - `node tools/state-test.mjs`：6/6 PASS（不變量、損毀復原、邊界測試、QR 矩陣）
 - `node ../webapp-kit/tools/stability-lint.mjs de-kleinunternehmer`：PASS（0 error, 0 warn）
@@ -53,5 +52,5 @@ node tools/preview.mjs
 
 ## 已知限制與下一步
 
-- 實機待測：iPhone Safari / Android Chrome 主畫面安裝與手機銀行 App 實掃 GiroCode QR、實機列印 PDF 版面。
+- 實機待測：iPhone Safari / Android Chrome 主畫面安裝與手機銀行 App 實掃 GiroCode QR、實機列印 PDF 版面、外部網路開啟 `https://peterkuo.github.io/de-kleinunternehmer/` 實機確認。
 - 轉正前須補：依 `PERSONA-QA.md` 執行 5 角色黑盒假人驗貨並決定是否維持 `(A)` 類豁免或補齊全 18 語系 UI。

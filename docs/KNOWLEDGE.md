@@ -35,6 +35,7 @@
 ### 踩坑與解法
 - `2026-12-26`｜`verify.mjs` 禁止 `offline.html` 含 `location.reload()`：全域錯誤逃生鈕改為安全清除儲存鍵後重設記憶體狀態並重新渲染，不觸發 `location.reload`。
 - `2026-12-26`｜`R100` 將 `#language` 收進 `<dialog>` 後，無頭測試須先開 `#help` 才能操作 `#language`，已於 `tools/smoke.mjs` 補齊。
+- `2026-12-26`｜CI `tools/smoke.mjs` 對 `new URL('../offline.html', import.meta.url)` 重複呼叫 `pathToFileURL()` 導致 `ERR_INVALID_ARG_TYPE`；改為直接用 `offlinePath.href` 修正 `[promote:global]`。
 
 ### 🚫 故意不做／已否決方案
 - `2026-12-26`｜不產出 XML E-Rechnung（XRechnung/ZUGFeRD）：德國 2025/2026 仍豁免 Kleinunternehmer 開立結構化 B2B E-Rechnung，維持極簡 80/20 PDF/紙本列印體驗（在「？」說明提醒收受端義務）。
