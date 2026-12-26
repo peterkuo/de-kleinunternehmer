@@ -1,42 +1,44 @@
-# de-kleinunternehmer
+# §19 Kleinunternehmer Rechner (`de-kleinunternehmer`)
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+> Region: **Germany (`DE`)** · Status: **`v001 · Beta`** · [Live App](https://peterkuo.github.io/de-kleinunternehmer/) · [Web App Directory](https://peterkuo.github.io/webApps/)
+
+A minimalist, 100% local & offline tool for German small businesses (*Kleinunternehmer* under **§ 19 UStG**) to track the 2025/2026 VAT-exemption revenue thresholds (€25,000 prior year / €100,000 current year, or €25,000 in founding year) and print compliant **§ 14 UStG** invoices with the mandatory § 19 exemption notice and optional **SEPA GiroCode (EPC069-12)** QR code.
+
+## Disclaimer
+
+For local calculation and invoice preparation only — not formal legal or tax advice. Constants reflect German § 19 & § 14 UStG (JStG 2024, effective Jan 1, 2025 / 2026: €25,000 prior year net revenue, €100,000 real-time current-year ceiling, €25,000 founding-year ceiling without proration; EPC069-12 v002).
+
+## Features
+
+- **§ 19 UStG Threshold Monitor**:
+  - Tracks prior-year revenue against **€25,000** and current-year cumulative revenue against **€100,000** (or switches to **Founding Year / Gründungsjahr** mode with a single **€25,000** cap).
+  - Live preview of whether the current draft invoice would cross the real-time threshold.
+  - Local invoice revenue ledger with 1-tap booking and 4.5s Undo protection.
+- **§ 14 UStG Minimalist Invoice Builder & A4 Print/PDF**:
+  - All mandatory § 14 Abs. 4 UStG fields, § 33 UStDV small-amount indicator (≤ €250), sequential invoice numbering, and 3 compliant § 19 UStG notice templates.
+  - Optional **SEPA QR / GiroCode (EPC069-12 v002)** with ISO 7064 Mod 97-10 IBAN validation and offline vector SVG rendering.
+  - Clean A4 print stylesheet (`window.print()` / Save as PDF).
+- **Privacy & Offline First**:
+  - Zero server uploads, zero external runtime CDNs. All state stays in `localStorage`.
+  - Full standalone offline HTML (`offline.html`, `Ctrl+S` / `⌘S`).
+  - Region-locked UI (`de` + `en` with safe fallback).
 
 ## Page views
 
 On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/de-kleinunternehmer/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
 
-## Updates and offline use
+## Development & Verification
 
-Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. If you have work in progress, reopen the app after finishing. Both modes can use their last complete copy offline. Clearing site data can remove cached versions.
-
-To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
-
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
-
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
-
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally.
-
-## Version history
-
-Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
-
-On an authorized release, `node tools/publish.mjs` archives the previous published build and keeps the preview number. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
-
-## Development
-
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
+Use Node.js 22.15+ or 24+ and Git from the project root:
 
 ```sh
 node tools/prepare-preview.mjs
 node --test tools/verify.mjs
+node tools/state-test.mjs
+node ../webapp-kit/tools/stability-lint.mjs de-kleinunternehmer
+node ../webapp-kit/tools/stability-smoke.mjs de-kleinunternehmer
 node tools/preview.mjs
 ```
-
-Check that origin/main reflects the last push. The first preview uses v001. Changes after a release use its next number. Starting the preview server also prepares the version and offline build. Repeat the preparation command after edits to regenerate the download without advancing the number. An unchanged published checkout keeps its original version.
-
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Fill all 18 localized display names in `tools/directory-names.json` before publishing. Both Chinese entries need Chinese text. The initial test skips an entirely blank map. The publisher always checks the names before archiving or pushing and verifies the preview number against the remote. The publisher uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the public deployment and update the shared directory. Retry the same command after fixing a failed sync. Check the live UI separately.
 
 ## Author and license
 

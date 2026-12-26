@@ -1,20 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="de-kleinunternehmer — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Track German §19 UStG VAT-exemption revenue thresholds (25k/100k EUR) and print compliant §14 UStG invoices with mandatory §19 notice and optional SEPA QR. 100% local and offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="de-kleinunternehmer">
-  <meta property="og:description" content="de-kleinunternehmer — a simple offline counter for phones, tablets and desktops.">
-  <title>de-kleinunternehmer</title>
+  <meta property="og:title" content="§19 Kleinunternehmer Rechner (DE)">
+  <meta property="og:description" content="Track German §19 UStG VAT-exemption revenue thresholds (25k/100k EUR) and print compliant §14 UStG invoices with optional SEPA QR.">
+  <title>§19 Rechner (DE)</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
+  <script defer src="./qr.js"></script>
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
   <script defer src="./app.js"></script>
@@ -24,54 +25,341 @@
   <!-- /web:head -->
 </head>
 <body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <p data-text="fatalMessage">Ein unerwarteter Fehler ist aufgetreten. Ihre Daten bleiben lokal.</p>
+    <button id="fatalRecoverBtn" type="button" data-text="fatalRecover">Einstellungen zurücksetzen &amp; neu laden</button>
+  </div>
+
   <main>
-    <header>
-      <strong dir="ltr">de-kleinunternehmer</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="app-header">
+      <div class="brand">
+        <strong data-text="appTitle">§19 Rechner</strong>
+        <span class="region-pill" dir="ltr">DE</span>
+        <small class="meta-ver" dir="ltr"><span id="version"></span> <span class="byline">by TaiOne</span></small>
+      </div>
+      <button id="help" type="button" aria-label="Hilfe &amp; Einstellungen" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <nav class="tabs" role="tablist" aria-label="Ansichten">
+      <button id="tabThresholds" type="button" role="tab" aria-selected="true" aria-controls="panelThresholds" data-text="tabThresholds">§19 Grenzen</button>
+      <button id="tabInvoice" type="button" role="tab" aria-selected="false" aria-controls="panelInvoice" data-text="tabInvoice">Rechnung</button>
+      <button id="tabPreview" type="button" role="tab" aria-selected="false" aria-controls="panelPreview" data-text="tabPreview">Vorschau</button>
+    </nav>
+
+    <div class="workspace">
+      <div class="left-col">
+        <section id="panelThresholds" class="panel is-active" aria-labelledby="tabThresholds">
+          <div class="card status-card" id="statusCard">
+            <div class="status-head">
+              <div>
+                <h1 class="card-title" data-text="statusTitle">Kleinunternehmer-Status</h1>
+                <p class="region-note" data-text="regionTag">Nur für Deutschland (§ 19 &amp; § 14 UStG)</p>
+              </div>
+              <span id="statusBadge" class="status-badge is-active" data-text="statusActive">§19 aktiv</span>
+            </div>
+            <p id="statusVerdict" class="verdict"></p>
+
+            <div class="mode-switch" role="group" aria-labelledby="modeLabel">
+              <span id="modeLabel" class="sr-only" data-text="modeLabel">Unternehmensstatus</span>
+              <button id="modeExisting" type="button" class="seg-btn is-selected" data-text="modeExisting">Bestandsunternehmen (25k / 100k €)</button>
+              <button id="modeStartup" type="button" class="seg-btn" data-text="modeStartup">Gründungsjahr (max. 25k €)</button>
+            </div>
+
+            <div class="meters">
+              <div class="meter-row" id="priorMeterRow">
+                <div class="meter-top">
+                  <label for="priorRevenue" data-text="priorYearLabel">Vorjahresumsatz (Netto, EUR)</label>
+                  <span id="priorMeta" class="tabular" dir="ltr">0,00 € / 25.000,00 €</span>
+                </div>
+                <div class="input-bar-row">
+                  <input id="priorRevenue" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" dir="ltr">
+                  <span id="priorHeadroom" class="headroom tabular" dir="ltr"></span>
+                </div>
+                <div class="bar-track" aria-hidden="true"><div id="priorBar" class="bar-fill"></div></div>
+              </div>
+
+              <div class="meter-row">
+                <div class="meter-top">
+                  <label for="baseRevenue" data-text="baseRevenueLabel">Bisheriger Jahresumsatz (Netto, EUR)</label>
+                  <span id="currentMeta" class="tabular" dir="ltr">0,00 € / 100.000,00 €</span>
+                </div>
+                <div class="input-bar-row">
+                  <input id="baseRevenue" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" dir="ltr">
+                  <span id="currentHeadroom" class="headroom tabular" dir="ltr"></span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div id="currentBar" class="bar-fill"></div>
+                  <div id="draftBar" class="bar-draft"></div>
+                </div>
+                <div class="sub-totals tabular">
+                  <span><span data-text="ledgerSumLabel">Gebuchte Rechnungen</span>: <strong id="ledgerSumValue" dir="ltr">0,00 €</strong></span>
+                  <span><span data-text="withInvoiceLabel">Mit aktueller Rechnung</span>: <strong id="projectedValue" dir="ltr">0,00 €</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="primary-actions">
+              <button id="createInvoiceCta" type="button" class="btn-primary" data-text="createInvoiceCta">Rechnung erstellen</button>
+              <button id="loadSampleBtn" type="button" class="btn-secondary" data-text="loadSample">Beispiel laden</button>
+            </div>
+          </div>
+
+          <div class="card ledger-card">
+            <div class="ledger-head">
+              <h2 class="card-subtitle" data-text="ledgerTitle">Einnahmen-Log (lokal)</h2>
+              <button id="clearLedgerBtn" type="button" class="btn-ghost-danger" data-text="clearLedger" disabled>Log leeren</button>
+            </div>
+            <p id="ledgerEmpty" class="muted" data-text="ledgerEmpty">Noch keine gebuchten Rechnungen. Über „Im Tracker buchen“ erfassen.</p>
+            <ul id="ledgerList" class="ledger-list"></ul>
+          </div>
+
+          <p class="disclaimer" data-text="disclaimer"></p>
+        </section>
+
+        <section id="panelInvoice" class="panel" aria-labelledby="tabInvoice">
+          <div class="card form-card">
+            <details open class="form-sec">
+              <summary data-text="secSender">1. Absender (Leistender Unternehmer)</summary>
+              <div class="grid-2">
+                <label class="field span-2">
+                  <span data-text="senderName">Name / Firma</span>
+                  <input id="senderName" type="text" autocomplete="organization">
+                </label>
+                <label class="field">
+                  <span data-text="senderStreet">Straße &amp; Hausnummer</span>
+                  <input id="senderStreet" type="text" autocomplete="street-address">
+                </label>
+                <label class="field">
+                  <span data-text="senderCity">PLZ &amp; Ort</span>
+                  <input id="senderCity" type="text" autocomplete="postal-code">
+                </label>
+                <label class="field span-2">
+                  <span data-text="senderTaxId">Steuernummer oder USt-IdNr.</span>
+                  <input id="senderTaxId" type="text" autocomplete="off" dir="ltr">
+                </label>
+              </div>
+            </details>
+
+            <details open class="form-sec">
+              <summary data-text="secRecipient">2. Empfänger (Kunde)</summary>
+              <div class="grid-2">
+                <label class="field span-2">
+                  <span data-text="recipientName">Name / Firma</span>
+                  <input id="recipientName" type="text" autocomplete="off">
+                </label>
+                <label class="field">
+                  <span data-text="recipientStreet">Straße &amp; Hausnummer</span>
+                  <input id="recipientStreet" type="text" autocomplete="off">
+                </label>
+                <label class="field">
+                  <span data-text="recipientCity">PLZ &amp; Ort</span>
+                  <input id="recipientCity" type="text" autocomplete="off">
+                </label>
+              </div>
+              <p id="smallInvoiceHint" class="hint-note" data-text="smallInvoiceHint" hidden></p>
+            </details>
+
+            <details open class="form-sec">
+              <summary data-text="secMeta">3. Rechnungsdaten</summary>
+              <div class="grid-2">
+                <label class="field">
+                  <span data-text="invNumber">Rechnungsnummer</span>
+                  <input id="invNumber" type="text" autocomplete="off" dir="ltr">
+                </label>
+                <label class="field">
+                  <span data-text="invDate">Rechnungsdatum</span>
+                  <input id="invDate" type="date" dir="ltr">
+                </label>
+                <label class="field">
+                  <span data-text="invServiceDate">Leistungsdatum / -zeitraum</span>
+                  <input id="invServiceDate" type="text" autocomplete="off" dir="ltr">
+                </label>
+                <label class="field">
+                  <span data-text="invTerms">Zahlungsziel</span>
+                  <input id="invTerms" type="text" autocomplete="off">
+                </label>
+                <label class="field span-2">
+                  <span data-text="invNoticePreset">§19-Pflichthinweis</span>
+                  <select id="invNoticePreset">
+                    <option value="0" data-text="noticeOpt1"></option>
+                    <option value="1" data-text="noticeOpt2"></option>
+                    <option value="2" data-text="noticeOpt3"></option>
+                  </select>
+                </label>
+              </div>
+            </details>
+
+            <details open class="form-sec">
+              <summary data-text="secItems">4. Leistungen (Positionen)</summary>
+              <div id="itemsList" class="items-list"></div>
+              <div class="items-footer">
+                <button id="addItemBtn" type="button" class="btn-secondary" data-text="addItem">Position hinzufügen</button>
+                <div class="net-sum tabular">
+                  <span data-text="netSumLabel">Gesamtbetrag (0 % USt.)</span>:
+                  <strong id="formTotal" dir="ltr">0,00 €</strong>
+                </div>
+              </div>
+            </details>
+
+            <details open class="form-sec">
+              <summary data-text="secSepa">5. SEPA-QR-Code / GiroCode (optional)</summary>
+              <label class="check-row">
+                <input id="sepaEnabled" type="checkbox">
+                <span data-text="sepaEnable">SEPA-QR-Code (GiroCode EPC069-12) auf Rechnung anzeigen</span>
+              </label>
+              <div id="sepaFields" class="grid-2">
+                <label class="field span-2">
+                  <span data-text="sepaHolder">Kontoinhaber (leer = Absender)</span>
+                  <input id="sepaHolder" type="text" autocomplete="off">
+                </label>
+                <label class="field span-2">
+                  <span data-text="sepaIban">IBAN</span>
+                  <input id="sepaIban" type="text" autocomplete="off" placeholder="DE89 3704 0044 0532 0130 00" dir="ltr">
+                  <small id="ibanStatus" class="iban-status"></small>
+                </label>
+                <label class="field">
+                  <span data-text="sepaBic">BIC (optional im EWR)</span>
+                  <input id="sepaBic" type="text" autocomplete="off" dir="ltr">
+                </label>
+                <label class="field">
+                  <span data-text="sepaRef">Verwendungszweck (leer = Rechnungsnr.)</span>
+                  <input id="sepaRef" type="text" autocomplete="off">
+                </label>
+              </div>
+            </details>
+          </div>
+        </section>
+      </div>
+
+      <section id="panelPreview" class="panel right-col" aria-labelledby="tabPreview">
+        <div class="preview-actions">
+          <button id="printBtn" type="button" class="btn-primary" data-text="printPdf">Drucken / PDF</button>
+          <button id="bookBtn" type="button" class="btn-secondary" data-text="bookInvoice">Im Tracker buchen</button>
+          <button id="copyNoticeBtn" type="button" class="btn-secondary" data-text="copyNotice">§19-Hinweis kopieren</button>
+        </div>
+
+        <article id="invoiceSheet" class="invoice-sheet" aria-label="Rechnungsvorschau">
+          <div class="inv-top">
+            <div class="inv-sender-block">
+              <div id="docSenderName" class="inv-sender-name"></div>
+              <div id="docSenderAddr" class="inv-sender-addr"></div>
+            </div>
+            <div class="inv-title-block">
+              <div class="inv-heading" data-text="docInvoiceHeading">RECHNUNG</div>
+              <dl class="inv-meta-dl tabular">
+                <div><dt data-text="docNumber">Rechnungs-Nr.</dt><dd id="docInvNumber" dir="ltr"></dd></div>
+                <div><dt data-text="docDate">Rechnungsdatum</dt><dd id="docInvDate" dir="ltr"></dd></div>
+                <div><dt data-text="docServiceDate">Leistungsdatum</dt><dd id="docServiceDate" dir="ltr"></dd></div>
+                <div id="docTaxRow"><dt data-text="docTaxId">Steuernummer</dt><dd id="docTaxId" dir="ltr"></dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="inv-recipient-block">
+            <div id="docReturnLine" class="inv-return-line"></div>
+            <div id="docRecipientName" class="inv-recipient-name"></div>
+            <div id="docRecipientAddr" class="inv-recipient-addr"></div>
+          </div>
+
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th data-text="docColDesc">Leistung / Beschreibung</th>
+                <th class="num" data-text="docColQty">Menge</th>
+                <th class="num" data-text="docColUnit">Einzelpreis</th>
+                <th class="num" data-text="docColTotal">Gesamt</th>
+              </tr>
+            </thead>
+            <tbody id="docItemsBody"></tbody>
+          </table>
+
+          <div class="inv-totals tabular">
+            <div class="inv-vat-row"><span data-text="docVatZero">Umsatzsteuer (0 %)</span><span dir="ltr">0,00 €</span></div>
+            <div class="inv-grand-row"><strong data-text="docTotal">Rechnungsbetrag</strong><strong id="docTotal" dir="ltr">0,00 €</strong></div>
+          </div>
+
+          <p id="docNotice" class="inv-notice"></p>
+          <p id="docCrossWarning" class="inv-cross-warn" hidden></p>
+
+          <div class="inv-footer">
+            <div class="inv-pay-info">
+              <div id="docPayTermsWrap">
+                <strong data-text="docPayTerms">Zahlungsbedingungen</strong>: <span id="docPayTerms"></span>
+              </div>
+              <div id="docBankWrap" hidden>
+                <strong data-text="docBankDetails">Bankverbindung</strong>: <span id="docBankInfo" dir="ltr"></span>
+              </div>
+            </div>
+            <div id="docQrWrap" class="inv-qr-wrap" hidden>
+              <div id="docQrBox" class="inv-qr-box" aria-hidden="true"></div>
+              <span class="inv-qr-caption" data-text="docQrCaption">GiroCode (EPC069-12)</span>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Hilfe &amp; Einstellungen</h2>
+      <button id="close" aria-label="Schließen">×</button>
     </form>
+
+    <div class="dialog-controls">
+      <label class="lang-wrap">
+        <span class="sr-only" data-text="language">Sprache</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="shareBtn" type="button" class="btn-secondary" data-text="shareTool">Tool teilen</button>
+    </div>
+
+    <div class="guide-body">
+      <h3 data-text="guideTitle">Kurzanleitung (Deutschland)</h3>
+      <p data-text-html="guideSection1"></p>
+      <p data-text-html="guideSection2"></p>
+      <p data-text-html="guideSection3"></p>
+      <p class="disclaimer" data-text="disclaimer"></p>
+      <div class="danger-zone">
+        <button id="resetAllBtn" type="button" class="btn-ghost-danger" data-text="resetAll">Alle lokalen Daten zurücksetzen</button>
+      </div>
+    </div>
+
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <button id="update" type="button" data-text="checkUpdate" hidden>Updates suchen und installieren</button>
     <p data-text="browserUpdates"></p>
     <span id="updateStatus" role="status"></span>
     <a id="offline" href="./offline.html" download="de-kleinunternehmer.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      <span data-text="download">HTML für die Offline-Nutzung laden</span> <small dir="ltr">Ctrl+S · ⌘S</small>
     </a>
     <p data-text="downloadHelp"></p>
     <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <summary data-text="pastTitle">Versionsverlauf</summary>
+      <div class="current-version"><span data-text="pastCurrent">Aktuelle Version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
       <p data-text="pastHint"></p>
       <p id="versionNotice" role="status" hidden></p>
       <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Alle Versionen anzeigen</button>
     </details>
     <h3>iPhone / iPad</h3>
     <p data-text="installApple"></p>
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=de-kleinunternehmer&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Weitere Apps von TaiOne ansehen ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=de-kleinunternehmer&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Problem melden / Vorschlag / Wunsch</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Rückgängig</button>
+  </div>
 </body>
 </html>

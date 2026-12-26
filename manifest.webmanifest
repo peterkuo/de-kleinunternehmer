@@ -1,7 +1,7 @@
 {
-  "name": "de-kleinunternehmer",
-  "short_name": "de-kleinunternehmer",
-  "lang": "en",
+  "name": "§19 Rechner (DE)",
+  "short_name": "§19 Rechner",
+  "lang": "de",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

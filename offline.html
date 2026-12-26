@@ -1,107 +1,1044 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="de-kleinunternehmer — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Track German §19 UStG VAT-exemption revenue thresholds (25k/100k EUR) and print compliant §14 UStG invoices with mandatory §19 notice and optional SEPA QR. 100% local and offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="de-kleinunternehmer">
-  <meta property="og:description" content="de-kleinunternehmer — a simple offline counter for phones, tablets and desktops.">
-  <title>de-kleinunternehmer</title>
+  <meta property="og:title" content="§19 Kleinunternehmer Rechner (DE)">
+  <meta property="og:description" content="Track German §19 UStG VAT-exemption revenue thresholds (25k/100k EUR) and print compliant §14 UStG invoices with optional SEPA QR.">
+  <title>§19 Rechner (DE)</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #efede4;
+  --ink: #243028;
+  --ink-muted: #556359;
+  --accent: #345747;
+  --accent-ink: #ffffff;
+  --warn: #8a5a19;
+  --warn-bg: #f9eedc;
+  --danger: #942b2b;
+  --danger-bg: #fae9e9;
+  --ok-bg: #e7f0ea;
+  --line: #dad8cd;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(36px, 5svh, 64px); }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 24px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:max(7.4rem,112px); max-width:none; white-space:nowrap }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+* { box-sizing: border-box; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { position:fixed; inset:auto auto calc(env(safe-area-inset-bottom,0px) + 18px) 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { opacity:1 }
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(20px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+.fatal-banner {
+  width: min(100%, 72rem);
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+main {
+  width: min(100%, 72rem);
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.brand strong {
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+
+.region-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-muted);
+}
+
+.meta-ver {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.byline { opacity: 0.85; }
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  padding: 8px 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.12s ease, background-color 0.12s ease;
+}
+
+button:active { filter: brightness(0.92); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px; }
+
+#help {
+  padding: 0 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.tabs button {
+  background: transparent;
+  min-height: var(--tap-min);
+  padding: 6px 8px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #00000014;
+}
+
+.workspace {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.left-col {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.panel { display: none; min-width: 0; }
+.panel.is-active { display: grid; gap: 14px; align-content: start; }
+
+@media (min-width: 960px) {
+  .tabs { display: none; }
+  .workspace {
+    grid-template-columns: minmax(360px, 460px) 1fr;
+    align-items: start;
+  }
+  .panel { display: grid; gap: 14px; align-content: start; }
+  .right-col { position: sticky; top: 18px; }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.status-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.card-title { margin: 0; font-size: 1.08rem; }
+.card-subtitle { margin: 0; font-size: 0.98rem; }
+.region-note { margin: 2px 0 0; font-size: 0.84rem; color: var(--ink-muted); }
+
+.status-badge {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.status-badge.is-active { background: var(--ok-bg); color: var(--accent); }
+.status-badge.is-near { background: var(--warn-bg); color: var(--warn); }
+.status-badge.is-exceeded { background: var(--danger-bg); color: var(--danger); }
+
+.verdict {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.seg-btn {
+  background: transparent;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 6px 8px;
+  min-height: var(--tap-min);
+  border-radius: 9px;
+  line-height: 1.25;
+}
+.seg-btn.is-selected {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 2px #00000014;
+}
+
+.meters { display: grid; gap: 12px; }
+.meter-row { display: grid; gap: 6px; }
+.meter-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+}
+.meter-top label { font-weight: 600; }
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+.input-bar-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+input[type="text"], input[type="date"], select {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.96rem;
+}
+
+.input-bar-row input { flex: 1; font-variant-numeric: tabular-nums; }
+.headroom {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  min-width: 7.5rem;
+  text-align: end;
+}
+.headroom.is-over { color: var(--danger); font-weight: 600; }
+
+.bar-track {
+  position: relative;
+  height: 8px;
+  background: var(--surface-alt);
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+}
+.bar-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+.bar-fill.is-near { background: var(--warn); }
+.bar-fill.is-exceeded { background: var(--danger); }
+.bar-draft {
+  height: 100%;
+  background: #8fb5a2;
+  transition: width 0.2s ease;
+}
+
+.sub-totals {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.primary-actions, .preview-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  flex: 1 1 11rem;
+}
+
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-weight: 500;
+  flex: 1 1 8rem;
+}
+
+.btn-ghost-danger {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--danger);
+  font-size: 0.85rem;
+  padding: 6px 12px;
+}
+
+.ledger-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.muted { margin: 0; font-size: 0.88rem; color: var(--ink-muted); }
+
+.ledger-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.ledger-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border-radius: 10px;
+  font-size: 0.88rem;
+}
+.ledger-meta { min-width: 0; overflow-wrap: anywhere; }
+.ledger-meta small { display: block; color: var(--ink-muted); font-size: 0.78rem; }
+.ledger-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.ledger-del {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--danger);
+  font-size: 0.82rem;
+}
+
+.disclaimer {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.form-sec {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.form-sec:first-child { border-top: 0; padding-top: 0; }
+.form-sec summary {
+  font-weight: 700;
+  font-size: 0.96rem;
+  cursor: pointer;
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+@media (min-width: 520px) {
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .span-2 { grid-column: 1 / -1; }
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+  min-width: 0;
+}
+.field > span { font-weight: 600; color: var(--ink-muted); }
+
+.hint-note {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  background: var(--ok-bg);
+  color: var(--accent);
+  border-radius: 8px;
+  font-size: 0.82rem;
+}
+
+.items-list { display: grid; gap: 10px; margin-top: 8px; }
+.item-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding: 10px;
+  background: var(--bg);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.item-sub {
+  display: grid;
+  grid-template-columns: 4.5rem 5.5rem 1fr auto;
+  gap: 6px;
+  align-items: end;
+}
+@media (max-width: 440px) {
+  .item-sub { grid-template-columns: 1fr 1fr; }
+}
+
+.item-remove {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--danger);
+}
+
+.items-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+.net-sum { font-size: 0.94rem; }
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-min);
+  cursor: pointer;
+  margin-top: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.check-row input { width: 20px; height: 20px; accent-color: var(--accent); flex-shrink: 0; }
+
+.iban-status { font-size: 0.8rem; color: var(--ink-muted); }
+.iban-status.is-valid { color: var(--accent); font-weight: 600; }
+.iban-status.is-invalid { color: var(--danger); font-weight: 600; }
+
+/* Printable A4-styled Invoice Sheet */
+.invoice-sheet {
+  background: #ffffff;
+  color: #1c221e;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(16px, 3vw, 30px);
+  display: grid;
+  gap: 18px;
+  box-shadow: 0 4px 18px #0000000d;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  min-width: 0;
+}
+
+.inv-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+  border-bottom: 2px solid #243028;
+  padding-bottom: 12px;
+}
+.inv-sender-name { font-weight: 700; font-size: 1.05rem; }
+.inv-sender-addr { white-space: pre-line; color: #47524b; font-size: 0.86rem; }
+
+.inv-title-block { text-align: end; margin-inline-start: auto; }
+.inv-heading { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.08em; color: var(--accent); }
+.inv-meta-dl { margin: 6px 0 0; display: grid; gap: 2px; font-size: 0.82rem; }
+.inv-meta-dl > div { display: flex; justify-content: flex-end; gap: 10px; }
+.inv-meta-dl dt { color: #556359; }
+.inv-meta-dl dd { margin: 0; font-weight: 600; }
+
+.inv-return-line { font-size: 0.72rem; color: #556359; text-decoration: underline; margin-bottom: 4px; }
+.inv-recipient-name { font-weight: 600; }
+.inv-recipient-addr { white-space: pre-line; color: #364139; }
+
+.inv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.inv-table th, .inv-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid #e3e2da;
+  text-align: start;
+  vertical-align: top;
+}
+.inv-table th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #556359;
+  border-bottom: 1.5px solid #243028;
+}
+.inv-table .num { text-align: end; white-space: nowrap; }
+
+.inv-totals {
+  display: grid;
+  gap: 4px;
+  justify-items: end;
+  border-top: 1.5px solid #243028;
+  padding-top: 8px;
+}
+.inv-vat-row, .inv-grand-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: min(100%, 16rem);
+}
+.inv-vat-row { font-size: 0.84rem; color: #556359; }
+.inv-grand-row { font-size: 1.05rem; }
+
+.inv-notice {
+  margin: 0;
+  padding: 10px 12px;
+  background: #f5f3ec;
+  border-left: 3px solid var(--accent);
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+.inv-cross-warn {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-left: 3px solid var(--danger);
+  font-weight: 600;
+  font-size: 0.86rem;
+}
+
+.inv-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+  border-top: 1px solid #e3e2da;
+  padding-top: 12px;
+  font-size: 0.84rem;
+}
+.inv-pay-info { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.inv-qr-wrap { display: grid; justify-items: center; gap: 4px; margin-inline-start: auto; }
+.inv-qr-box svg { width: 108px; height: 108px; display: block; }
+.inv-qr-caption { font-size: 0.72rem; color: #556359; text-align: center; }
+
+/* Help Dialog */
+dialog {
+  color: inherit;
+  width: min(94vw, 31rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+dialog h2 { margin: 0; font-size: 1.15rem; }
+dialog h3 { margin: 1rem 0 0.35rem; font-size: 0.98rem; }
+dialog p { margin: 0.35rem 0; font-size: 0.92rem; }
+
+.dialog-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-block: 12px;
+  flex-wrap: wrap;
+}
+.lang-wrap { flex: 1 1 9rem; }
+#language { min-width: max(7.4rem, 112px); width: 100%; white-space: nowrap; }
+#shareBtn { flex: 1 1 8rem; }
+
+.guide-body { display: grid; gap: 6px; margin-bottom: 12px; }
+.danger-zone { margin-top: 6px; }
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] { display: none; }
+#update { width: 100%; margin-top: 8px; padding: 8px 12px; background: var(--surface-alt); }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-muted); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-alt); text-decoration: none; color: inherit;
+  padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#allVersions { width: 100%; margin-top: 4px; }
+
+footer { border-top: 1px solid var(--line); margin-top: 1.2rem; padding-top: 1rem; font-size: 0.9rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); }
+
+/* Top-Layer Toast + Undo (R098) */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 6px 20px #00000033;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+#toast:popover-open, #toast.show { display: flex; }
+.toast-undo {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@page { size: A4; margin: 14mm 16mm; }
+@media print {
+  body { padding: 0; background: #ffffff; display: block; }
+  .app-header, .tabs, .left-col, .preview-actions, dialog, #toast, .fatal-banner { display: none !important; }
+  .workspace { display: block; }
+  .panel.right-col { display: block !important; position: static; }
+  .invoice-sheet {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    border-radius: 0;
+  }
+  .inv-cross-warn { display: none !important; }
 }
 </style>
 </head>
 <body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <p data-text="fatalMessage">Ein unerwarteter Fehler ist aufgetreten. Ihre Daten bleiben lokal.</p>
+    <button id="fatalRecoverBtn" type="button" data-text="fatalRecover">Einstellungen zurücksetzen &amp; neu laden</button>
+  </div>
+
   <main>
-    <header>
-      <strong dir="ltr">de-kleinunternehmer</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="app-header">
+      <div class="brand">
+        <strong data-text="appTitle">§19 Rechner</strong>
+        <span class="region-pill" dir="ltr">DE</span>
+        <small class="meta-ver" dir="ltr"><span id="version"></span> <span class="byline">by TaiOne</span></small>
+      </div>
+      <button id="help" type="button" aria-label="Hilfe &amp; Einstellungen" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <nav class="tabs" role="tablist" aria-label="Ansichten">
+      <button id="tabThresholds" type="button" role="tab" aria-selected="true" aria-controls="panelThresholds" data-text="tabThresholds">§19 Grenzen</button>
+      <button id="tabInvoice" type="button" role="tab" aria-selected="false" aria-controls="panelInvoice" data-text="tabInvoice">Rechnung</button>
+      <button id="tabPreview" type="button" role="tab" aria-selected="false" aria-controls="panelPreview" data-text="tabPreview">Vorschau</button>
+    </nav>
+
+    <div class="workspace">
+      <div class="left-col">
+        <section id="panelThresholds" class="panel is-active" aria-labelledby="tabThresholds">
+          <div class="card status-card" id="statusCard">
+            <div class="status-head">
+              <div>
+                <h1 class="card-title" data-text="statusTitle">Kleinunternehmer-Status</h1>
+                <p class="region-note" data-text="regionTag">Nur für Deutschland (§ 19 &amp; § 14 UStG)</p>
+              </div>
+              <span id="statusBadge" class="status-badge is-active" data-text="statusActive">§19 aktiv</span>
+            </div>
+            <p id="statusVerdict" class="verdict"></p>
+
+            <div class="mode-switch" role="group" aria-labelledby="modeLabel">
+              <span id="modeLabel" class="sr-only" data-text="modeLabel">Unternehmensstatus</span>
+              <button id="modeExisting" type="button" class="seg-btn is-selected" data-text="modeExisting">Bestandsunternehmen (25k / 100k €)</button>
+              <button id="modeStartup" type="button" class="seg-btn" data-text="modeStartup">Gründungsjahr (max. 25k €)</button>
+            </div>
+
+            <div class="meters">
+              <div class="meter-row" id="priorMeterRow">
+                <div class="meter-top">
+                  <label for="priorRevenue" data-text="priorYearLabel">Vorjahresumsatz (Netto, EUR)</label>
+                  <span id="priorMeta" class="tabular" dir="ltr">0,00 € / 25.000,00 €</span>
+                </div>
+                <div class="input-bar-row">
+                  <input id="priorRevenue" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" dir="ltr">
+                  <span id="priorHeadroom" class="headroom tabular" dir="ltr"></span>
+                </div>
+                <div class="bar-track" aria-hidden="true"><div id="priorBar" class="bar-fill"></div></div>
+              </div>
+
+              <div class="meter-row">
+                <div class="meter-top">
+                  <label for="baseRevenue" data-text="baseRevenueLabel">Bisheriger Jahresumsatz (Netto, EUR)</label>
+                  <span id="currentMeta" class="tabular" dir="ltr">0,00 € / 100.000,00 €</span>
+                </div>
+                <div class="input-bar-row">
+                  <input id="baseRevenue" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" dir="ltr">
+                  <span id="currentHeadroom" class="headroom tabular" dir="ltr"></span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div id="currentBar" class="bar-fill"></div>
+                  <div id="draftBar" class="bar-draft"></div>
+                </div>
+                <div class="sub-totals tabular">
+                  <span><span data-text="ledgerSumLabel">Gebuchte Rechnungen</span>: <strong id="ledgerSumValue" dir="ltr">0,00 €</strong></span>
+                  <span><span data-text="withInvoiceLabel">Mit aktueller Rechnung</span>: <strong id="projectedValue" dir="ltr">0,00 €</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="primary-actions">
+              <button id="createInvoiceCta" type="button" class="btn-primary" data-text="createInvoiceCta">Rechnung erstellen</button>
+              <button id="loadSampleBtn" type="button" class="btn-secondary" data-text="loadSample">Beispiel laden</button>
+            </div>
+          </div>
+
+          <div class="card ledger-card">
+            <div class="ledger-head">
+              <h2 class="card-subtitle" data-text="ledgerTitle">Einnahmen-Log (lokal)</h2>
+              <button id="clearLedgerBtn" type="button" class="btn-ghost-danger" data-text="clearLedger" disabled>Log leeren</button>
+            </div>
+            <p id="ledgerEmpty" class="muted" data-text="ledgerEmpty">Noch keine gebuchten Rechnungen. Über „Im Tracker buchen“ erfassen.</p>
+            <ul id="ledgerList" class="ledger-list"></ul>
+          </div>
+
+          <p class="disclaimer" data-text="disclaimer"></p>
+        </section>
+
+        <section id="panelInvoice" class="panel" aria-labelledby="tabInvoice">
+          <div class="card form-card">
+            <details open class="form-sec">
+              <summary data-text="secSender">1. Absender (Leistender Unternehmer)</summary>
+              <div class="grid-2">
+                <label class="field span-2">
+                  <span data-text="senderName">Name / Firma</span>
+                  <input id="senderName" type="text" autocomplete="organization">
+                </label>
+                <label class="field">
+                  <span data-text="senderStreet">Straße &amp; Hausnummer</span>
+                  <input id="senderStreet" type="text" autocomplete="street-address">
+                </label>
+                <label class="field">
+                  <span data-text="senderCity">PLZ &amp; Ort</span>
+                  <input id="senderCity" type="text" autocomplete="postal-code">
+                </label>
+                <label class="field span-2">
+                  <span data-text="senderTaxId">Steuernummer oder USt-IdNr.</span>
+                  <input id="senderTaxId" type="text" autocomplete="off" dir="ltr">
+                </label>
+              </div>
+            </details>
+
+            <details open class="form-sec">
+              <summary data-text="secRecipient">2. Empfänger (Kunde)</summary>
+              <div class="grid-2">
+                <label class="field span-2">
+                  <span data-text="recipientName">Name / Firma</span>
+                  <input id="recipientName" type="text" autocomplete="off">
+                </label>
+                <label class="field">
+                  <span data-text="recipientStreet">Straße &amp; Hausnummer</span>
+                  <input id="recipientStreet" type="text" autocomplete="off">
+                </label>
+                <label class="field">
+                  <span data-text="recipientCity">PLZ &amp; Ort</span>
+                  <input id="recipientCity" type="text" autocomplete="off">
+                </label>
+              </div>
+              <p id="smallInvoiceHint" class="hint-note" data-text="smallInvoiceHint" hidden></p>
+            </details>
+
+            <details open class="form-sec">
+              <summary data-text="secMeta">3. Rechnungsdaten</summary>
+              <div class="grid-2">
+                <label class="field">
+                  <span data-text="invNumber">Rechnungsnummer</span>
+                  <input id="invNumber" type="text" autocomplete="off" dir="ltr">
+                </label>
+                <label class="field">
+                  <span data-text="invDate">Rechnungsdatum</span>
+                  <input id="invDate" type="date" dir="ltr">
+                </label>
+                <label class="field">
+                  <span data-text="invServiceDate">Leistungsdatum / -zeitraum</span>
+                  <input id="invServiceDate" type="text" autocomplete="off" dir="ltr">
+                </label>
+                <label class="field">
+                  <span data-text="invTerms">Zahlungsziel</span>
+                  <input id="invTerms" type="text" autocomplete="off">
+                </label>
+                <label class="field span-2">
+                  <span data-text="invNoticePreset">§19-Pflichthinweis</span>
+                  <select id="invNoticePreset">
+                    <option value="0" data-text="noticeOpt1"></option>
+                    <option value="1" data-text="noticeOpt2"></option>
+                    <option value="2" data-text="noticeOpt3"></option>
+                  </select>
+                </label>
+              </div>
+            </details>
+
+            <details open class="form-sec">
+              <summary data-text="secItems">4. Leistungen (Positionen)</summary>
+              <div id="itemsList" class="items-list"></div>
+              <div class="items-footer">
+                <button id="addItemBtn" type="button" class="btn-secondary" data-text="addItem">Position hinzufügen</button>
+                <div class="net-sum tabular">
+                  <span data-text="netSumLabel">Gesamtbetrag (0 % USt.)</span>:
+                  <strong id="formTotal" dir="ltr">0,00 €</strong>
+                </div>
+              </div>
+            </details>
+
+            <details open class="form-sec">
+              <summary data-text="secSepa">5. SEPA-QR-Code / GiroCode (optional)</summary>
+              <label class="check-row">
+                <input id="sepaEnabled" type="checkbox">
+                <span data-text="sepaEnable">SEPA-QR-Code (GiroCode EPC069-12) auf Rechnung anzeigen</span>
+              </label>
+              <div id="sepaFields" class="grid-2">
+                <label class="field span-2">
+                  <span data-text="sepaHolder">Kontoinhaber (leer = Absender)</span>
+                  <input id="sepaHolder" type="text" autocomplete="off">
+                </label>
+                <label class="field span-2">
+                  <span data-text="sepaIban">IBAN</span>
+                  <input id="sepaIban" type="text" autocomplete="off" placeholder="DE89 3704 0044 0532 0130 00" dir="ltr">
+                  <small id="ibanStatus" class="iban-status"></small>
+                </label>
+                <label class="field">
+                  <span data-text="sepaBic">BIC (optional im EWR)</span>
+                  <input id="sepaBic" type="text" autocomplete="off" dir="ltr">
+                </label>
+                <label class="field">
+                  <span data-text="sepaRef">Verwendungszweck (leer = Rechnungsnr.)</span>
+                  <input id="sepaRef" type="text" autocomplete="off">
+                </label>
+              </div>
+            </details>
+          </div>
+        </section>
+      </div>
+
+      <section id="panelPreview" class="panel right-col" aria-labelledby="tabPreview">
+        <div class="preview-actions">
+          <button id="printBtn" type="button" class="btn-primary" data-text="printPdf">Drucken / PDF</button>
+          <button id="bookBtn" type="button" class="btn-secondary" data-text="bookInvoice">Im Tracker buchen</button>
+          <button id="copyNoticeBtn" type="button" class="btn-secondary" data-text="copyNotice">§19-Hinweis kopieren</button>
+        </div>
+
+        <article id="invoiceSheet" class="invoice-sheet" aria-label="Rechnungsvorschau">
+          <div class="inv-top">
+            <div class="inv-sender-block">
+              <div id="docSenderName" class="inv-sender-name"></div>
+              <div id="docSenderAddr" class="inv-sender-addr"></div>
+            </div>
+            <div class="inv-title-block">
+              <div class="inv-heading" data-text="docInvoiceHeading">RECHNUNG</div>
+              <dl class="inv-meta-dl tabular">
+                <div><dt data-text="docNumber">Rechnungs-Nr.</dt><dd id="docInvNumber" dir="ltr"></dd></div>
+                <div><dt data-text="docDate">Rechnungsdatum</dt><dd id="docInvDate" dir="ltr"></dd></div>
+                <div><dt data-text="docServiceDate">Leistungsdatum</dt><dd id="docServiceDate" dir="ltr"></dd></div>
+                <div id="docTaxRow"><dt data-text="docTaxId">Steuernummer</dt><dd id="docTaxId" dir="ltr"></dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="inv-recipient-block">
+            <div id="docReturnLine" class="inv-return-line"></div>
+            <div id="docRecipientName" class="inv-recipient-name"></div>
+            <div id="docRecipientAddr" class="inv-recipient-addr"></div>
+          </div>
+
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th data-text="docColDesc">Leistung / Beschreibung</th>
+                <th class="num" data-text="docColQty">Menge</th>
+                <th class="num" data-text="docColUnit">Einzelpreis</th>
+                <th class="num" data-text="docColTotal">Gesamt</th>
+              </tr>
+            </thead>
+            <tbody id="docItemsBody"></tbody>
+          </table>
+
+          <div class="inv-totals tabular">
+            <div class="inv-vat-row"><span data-text="docVatZero">Umsatzsteuer (0 %)</span><span dir="ltr">0,00 €</span></div>
+            <div class="inv-grand-row"><strong data-text="docTotal">Rechnungsbetrag</strong><strong id="docTotal" dir="ltr">0,00 €</strong></div>
+          </div>
+
+          <p id="docNotice" class="inv-notice"></p>
+          <p id="docCrossWarning" class="inv-cross-warn" hidden></p>
+
+          <div class="inv-footer">
+            <div class="inv-pay-info">
+              <div id="docPayTermsWrap">
+                <strong data-text="docPayTerms">Zahlungsbedingungen</strong>: <span id="docPayTerms"></span>
+              </div>
+              <div id="docBankWrap" hidden>
+                <strong data-text="docBankDetails">Bankverbindung</strong>: <span id="docBankInfo" dir="ltr"></span>
+              </div>
+            </div>
+            <div id="docQrWrap" class="inv-qr-wrap" hidden>
+              <div id="docQrBox" class="inv-qr-box" aria-hidden="true"></div>
+              <span class="inv-qr-caption" data-text="docQrCaption">GiroCode (EPC069-12)</span>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Hilfe &amp; Einstellungen</h2>
+      <button id="close" aria-label="Schließen">×</button>
     </form>
+
+    <div class="dialog-controls">
+      <label class="lang-wrap">
+        <span class="sr-only" data-text="language">Sprache</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button id="shareBtn" type="button" class="btn-secondary" data-text="shareTool">Tool teilen</button>
+    </div>
+
+    <div class="guide-body">
+      <h3 data-text="guideTitle">Kurzanleitung (Deutschland)</h3>
+      <p data-text-html="guideSection1"></p>
+      <p data-text-html="guideSection2"></p>
+      <p data-text-html="guideSection3"></p>
+      <p class="disclaimer" data-text="disclaimer"></p>
+      <div class="danger-zone">
+        <button id="resetAllBtn" type="button" class="btn-ghost-danger" data-text="resetAll">Alle lokalen Daten zurücksetzen</button>
+      </div>
+    </div>
+
     <p data-text="fixedVersion"></p>
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=de-kleinunternehmer&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Weitere Apps von TaiOne ansehen ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=de-kleinunternehmer&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Problem melden / Vorschlag / Wunsch</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
 Copyright (c) 2026 TaiOne
@@ -126,264 +1063,1252 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Rückgängig</button>
+  </div>
+<script>
+/* @paulmillr/qr 0.3.0 (MIT License) — browser UMD-free wrapper */
+const QrEncode = (() => {
+const exports = {};
+/* @paulmillr/qr 0.3.0 — browser wrapper, MIT option
+The MIT License (MIT)
+
+Copyright (c) 2023 Paul Miller (https://paulmillr.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+"use strict";
+/*!
+Copyright (c) 2023 Paul Miller (paulmillr.com)
+The library @paulmillr/qr is dual-licensed under the Apache 2.0 OR MIT license.
+You can select a license of your choice.
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+Object.defineProperty(exports, "__esModule", { value: true });
+exports._tests = exports.utils = exports.Encoding = exports.ECMode = exports.Bitmap = void 0;
+exports.utf8ToBytes = utf8ToBytes;
+exports.encodeQR = encodeQR;
+// Methods for creating QR code patterns
+// We do not use newline escape code directly in strings because it's not parser-friendly
+const chCodes = { newline: 10, reset: 27 };
+function assertNumber(n) {
+    if (!Number.isSafeInteger(n))
+        throw new Error(`integer expected: ${n}`);
+}
+function validateVersion(ver) {
+    if (!Number.isSafeInteger(ver) || ver < 1 || ver > 40)
+        throw new Error(`Invalid version=${ver}. Expected number [1..40]`);
+}
+function bin(dec, pad) {
+    return dec.toString(2).padStart(pad, '0');
+}
+function mod(a, b) {
+    const result = a % b;
+    return result >= 0 ? result : b + result;
+}
+function fillArr(length, val) {
+    return new Array(length).fill(val);
+}
+/**
+ * Interleaves byte blocks.
+ * @param blocks [[1, 2, 3], [4, 5, 6]]
+ * @returns [1, 4, 2, 5, 3, 6]
+ */
+function interleaveBytes(...blocks) {
+    let len = 0;
+    for (const b of blocks)
+        len = Math.max(len, b.length);
+    const res = [];
+    for (let i = 0; i < len; i++) {
+        for (const b of blocks) {
+            if (i >= b.length)
+                continue; // outside of block, skip
+            res.push(b[i]);
+        }
+    }
+    return new Uint8Array(res);
+}
+function includesAt(lst, pattern, index) {
+    if (index < 0 || index + pattern.length > lst.length)
+        return false;
+    for (let i = 0; i < pattern.length; i++)
+        if (pattern[i] !== lst[index + i])
+            return false;
+    return true;
+}
+// Optimize for minimal score/penalty
+function best() {
+    let best;
+    let bestScore = Infinity;
+    return {
+        add(score, value) {
+            if (score >= bestScore)
+                return;
+            best = value;
+            bestScore = score;
+        },
+        get: () => best,
+        score: () => bestScore,
+    };
+}
+// Based on https://github.com/paulmillr/scure-base/blob/main/index.ts
+function alphabet(alphabet) {
+    return {
+        has: (char) => alphabet.includes(char),
+        decode: (input) => {
+            if (!Array.isArray(input) || (input.length && typeof input[0] !== 'string'))
+                throw new Error('alphabet.decode input should be array of strings');
+            return input.map((letter) => {
+                if (typeof letter !== 'string')
+                    throw new Error(`alphabet.decode: not string element=${letter}`);
+                const index = alphabet.indexOf(letter);
+                if (index === -1)
+                    throw new Error(`Unknown letter: "${letter}". Allowed: ${alphabet}`);
+                return index;
+            });
+        },
+        encode: (digits) => {
+            if (!Array.isArray(digits) || (digits.length && typeof digits[0] !== 'number'))
+                throw new Error('alphabet.encode input should be an array of numbers');
+            return digits.map((i) => {
+                assertNumber(i);
+                if (i < 0 || i >= alphabet.length)
+                    throw new Error(`Digit index outside alphabet: ${i} (alphabet: ${alphabet.length})`);
+                return alphabet[i];
+            });
+        },
+    };
+}
+class Bitmap {
+    static size(size, limit) {
+        if (typeof size === 'number')
+            size = { height: size, width: size };
+        if (!Number.isSafeInteger(size.height) && size.height !== Infinity)
+            throw new Error(`Bitmap: invalid height=${size.height} (${typeof size.height})`);
+        if (!Number.isSafeInteger(size.width) && size.width !== Infinity)
+            throw new Error(`Bitmap: invalid width=${size.width} (${typeof size.width})`);
+        if (limit !== undefined) {
+            // Clamp length, so it won't overflow, also allows to use Infinity, so we draw until end
+            size = {
+                width: Math.min(size.width, limit.width),
+                height: Math.min(size.height, limit.height),
+            };
+        }
+        return size;
+    }
+    static fromString(s) {
+        // Remove linebreaks on start and end, so we draw in `` section
+        s = s.replace(/^\n+/g, '').replace(/\n+$/g, '');
+        const lines = s.split(String.fromCharCode(chCodes.newline));
+        const height = lines.length;
+        const data = new Array(height);
+        let width;
+        for (const line of lines) {
+            const row = line.split('').map((i) => {
+                if (i === 'X')
+                    return true;
+                if (i === ' ')
+                    return false;
+                if (i === '?')
+                    return undefined;
+                throw new Error(`Bitmap.fromString: unknown symbol=${i}`);
+            });
+            if (width && row.length !== width)
+                throw new Error(`Bitmap.fromString different row sizes: width=${width} cur=${row.length}`);
+            width = row.length;
+            data.push(row);
+        }
+        if (!width)
+            width = 0;
+        return new Bitmap({ height, width }, data);
+    }
+    constructor(size, data) {
+        const { height, width } = Bitmap.size(size);
+        this.data = data || Array.from({ length: height }, () => fillArr(width, undefined));
+        this.height = height;
+        this.width = width;
+    }
+    point(p) {
+        return this.data[p.y][p.x];
+    }
+    isInside(p) {
+        return 0 <= p.x && p.x < this.width && 0 <= p.y && p.y < this.height;
+    }
+    size(offset) {
+        if (!offset)
+            return { height: this.height, width: this.width };
+        const { x, y } = this.xy(offset);
+        return { height: this.height - y, width: this.width - x };
+    }
+    xy(c) {
+        if (typeof c === 'number')
+            c = { x: c, y: c };
+        if (!Number.isSafeInteger(c.x))
+            throw new Error(`Bitmap: invalid x=${c.x}`);
+        if (!Number.isSafeInteger(c.y))
+            throw new Error(`Bitmap: invalid y=${c.y}`);
+        // Do modulo, so we can use negative positions
+        c.x = mod(c.x, this.width);
+        c.y = mod(c.y, this.height);
+        return c;
+    }
+    // Basically every operation can be represented as rect
+    rect(c, size, value) {
+        const { x, y } = this.xy(c);
+        const { height, width } = Bitmap.size(size, this.size({ x, y }));
+        for (let yPos = 0; yPos < height; yPos++) {
+            for (let xPos = 0; xPos < width; xPos++) {
+                // NOTE: we use give function relative coordinates inside box
+                this.data[y + yPos][x + xPos] =
+                    typeof value === 'function'
+                        ? value({ x: xPos, y: yPos }, this.data[y + yPos][x + xPos])
+                        : value;
+            }
+        }
+        return this;
+    }
+    // returns rectangular part of bitmap
+    rectRead(c, size, fn) {
+        return this.rect(c, size, (c, cur) => {
+            fn(c, cur);
+            return cur;
+        });
+    }
+    // Horizontal & vertical lines
+    hLine(c, len, value) {
+        return this.rect(c, { width: len, height: 1 }, value);
+    }
+    vLine(c, len, value) {
+        return this.rect(c, { width: 1, height: len }, value);
+    }
+    // add border
+    border(border = 2, value) {
+        const height = this.height + 2 * border;
+        const width = this.width + 2 * border;
+        const v = fillArr(border, value);
+        const h = Array.from({ length: border }, () => fillArr(width, value));
+        return new Bitmap({ height, width }, [...h, ...this.data.map((i) => [...v, ...i, ...v]), ...h]);
+    }
+    // Embed another bitmap on coordinates
+    embed(c, bm) {
+        return this.rect(c, bm.size(), ({ x, y }) => bm.data[y][x]);
+    }
+    // returns rectangular part of bitmap
+    rectSlice(c, size = this.size()) {
+        const rect = new Bitmap(Bitmap.size(size, this.size(this.xy(c))));
+        this.rect(c, size, ({ x, y }, cur) => (rect.data[y][x] = cur));
+        return rect;
+    }
+    // Change shape, replace rows with columns (data[y][x] -> data[x][y])
+    inverse() {
+        const { height, width } = this;
+        const res = new Bitmap({ height: width, width: height });
+        return res.rect({ x: 0, y: 0 }, Infinity, ({ x, y }) => this.data[x][y]);
+    }
+    // Each pixel size is multiplied by factor
+    scale(factor) {
+        if (!Number.isSafeInteger(factor) || factor > 1024)
+            throw new Error(`invalid scale factor: ${factor}`);
+        const { height, width } = this;
+        const res = new Bitmap({ height: factor * height, width: factor * width });
+        return res.rect({ x: 0, y: 0 }, Infinity, ({ x, y }) => this.data[Math.floor(y / factor)][Math.floor(x / factor)]);
+    }
+    clone() {
+        const res = new Bitmap(this.size());
+        return res.rect({ x: 0, y: 0 }, this.size(), ({ x, y }) => this.data[y][x]);
+    }
+    // Ensure that there is no undefined values left
+    assertDrawn() {
+        this.rectRead(0, Infinity, (_, cur) => {
+            if (typeof cur !== 'boolean')
+                throw new Error(`Invalid color type=${typeof cur}`);
+        });
+    }
+    // Simple string representation for debugging
+    toString() {
+        return this.data
+            .map((i) => i.map((j) => (j === undefined ? '?' : j ? 'X' : ' ')).join(''))
+            .join(String.fromCharCode(chCodes.newline));
+    }
+    toASCII() {
+        const { height, width, data } = this;
+        let out = '';
+        // Terminal character height is x2 of character width, so we process two rows of bitmap
+        // to produce one row of ASCII
+        for (let y = 0; y < height; y += 2) {
+            for (let x = 0; x < width; x++) {
+                const first = data[y][x];
+                const second = y + 1 >= height ? true : data[y + 1][x]; // if last row outside bitmap, make it black
+                if (!first && !second)
+                    out += '█'; // both rows white (empty)
+                else if (!first && second)
+                    out += '▀'; // top row white
+                else if (first && !second)
+                    out += '▄'; // down row white
+                else if (first && second)
+                    out += ' '; // both rows black
+            }
+            out += String.fromCharCode(chCodes.newline);
+        }
+        return out;
+    }
+    toTerm() {
+        const cc = String.fromCharCode(chCodes.reset);
+        const reset = cc + '[0m';
+        const whiteBG = cc + '[1;47m  ' + reset;
+        const darkBG = cc + `[40m  ` + reset;
+        return this.data
+            .map((i) => i.map((j) => (j ? darkBG : whiteBG)).join(''))
+            .join(String.fromCharCode(chCodes.newline));
+    }
+    toSVG() {
+        let out = `<svg xmlns:svg="http://www.w3.org/2000/svg" viewBox="0 0 ${this.width} ${this.height}" version="1.1" xmlns="http://www.w3.org/2000/svg">`;
+        this.rectRead(0, Infinity, ({ x, y }, val) => {
+            if (val)
+                out += `<rect x="${x}" y="${y}" width="1" height="1" />`;
+        });
+        out += '</svg>';
+        return out;
+    }
+    toGIF() {
+        // NOTE: Small, but inefficient implementation.
+        // Uses 1 byte per pixel, but still less bloated than SVG.
+        const u16le = (i) => [i & 0xff, (i >>> 8) & 0xff];
+        const dims = [...u16le(this.width), ...u16le(this.height)];
+        const data = [];
+        this.rectRead(0, Infinity, (_, cur) => data.push(+(cur === true)));
+        const N = 126; // Block size
+        // prettier-ignore
+        const bytes = [
+            0x47, 0x49, 0x46, 0x38, 0x37, 0x61, ...dims, 0xf6, 0x00, 0x00, 0xff, 0xff, 0xff,
+            ...fillArr(3 * 127, 0x00), 0x2c, 0x00, 0x00, 0x00, 0x00, ...dims, 0x00, 0x07
+        ];
+        const fullChunks = Math.floor(data.length / N);
+        // Full blocks
+        for (let i = 0; i < fullChunks; i++)
+            bytes.push(N + 1, 0x80, ...data.slice(N * i, N * (i + 1)).map((i) => +i));
+        // Remaining bytes
+        bytes.push((data.length % N) + 1, 0x80, ...data.slice(fullChunks * N).map((i) => +i));
+        bytes.push(0x01, 0x81, 0x00, 0x3b);
+        return new Uint8Array(bytes);
+    }
+    toImage(isRGB = false) {
+        const { height, width } = this.size();
+        const data = new Uint8Array(height * width * (isRGB ? 3 : 4));
+        let i = 0;
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                const value = !!this.data[y][x] ? 0 : 255;
+                data[i++] = value;
+                data[i++] = value;
+                data[i++] = value;
+                if (!isRGB)
+                    data[i++] = 255; // alpha channel
+            }
+        }
+        return { height, width, data };
+    }
+}
+exports.Bitmap = Bitmap;
+// End of utils
+// Runtime type-checking
+// Low: 7%, medium: 15%, quartile: 25%, high: 30%
+exports.ECMode = ['low', 'medium', 'quartile', 'high'];
+exports.Encoding = ['numeric', 'alphanumeric', 'byte', 'kanji', 'eci'];
+// Various constants & tables
+// prettier-ignore
+const BYTES = [
+    // 1,  2,  3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,  14,  15,  16,  17,  18,  19,   20,
+    26, 44, 70, 100, 134, 172, 196, 242, 292, 346, 404, 466, 532, 581, 655, 733, 815, 901, 991, 1085,
+    //  21,   22,   23,   24,   25,   26,   27,   28,   29,   30,   31,   32,   33,   34,   35,   36,   37,   38,   39,   40
+    1156, 1258, 1364, 1474, 1588, 1706, 1828, 1921, 2051, 2185, 2323, 2465, 2611, 2761, 2876, 3034, 3196, 3362, 3532, 3706,
+];
+// prettier-ignore
+const WORDS_PER_BLOCK = {
+    // Version 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40
+    low: [7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    medium: [10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
+    quartile: [13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    high: [17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+};
+// prettier-ignore
+const ECC_BLOCKS = {
+    // Version   1, 2, 3, 4, 5, 6, 7, 8, 9,10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40
+    low: [1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+    medium: [1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
+    quartile: [1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
+    high: [1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81],
+};
+const info = {
+    size: {
+        encode: (ver) => 21 + 4 * (ver - 1), // ver1 = 21, ver40=177 blocks
+        decode: (size) => (size - 17) / 4,
+    },
+    sizeType: (ver) => Math.floor((ver + 7) / 17),
+    // Based on https://codereview.stackexchange.com/questions/74925/algorithm-to-generate-this-alignment-pattern-locations-table-for-qr-codes
+    alignmentPatterns(ver) {
+        if (ver === 1)
+            return [];
+        const first = 6;
+        const last = info.size.encode(ver) - first - 1;
+        const distance = last - first;
+        const count = Math.ceil(distance / 28);
+        let interval = Math.floor(distance / count);
+        if (interval % 2)
+            interval += 1;
+        else if ((distance % count) * 2 >= count)
+            interval += 2;
+        const res = [first];
+        for (let m = 1; m < count; m++)
+            res.push(last - (count - m) * interval);
+        res.push(last);
+        return res;
+    },
+    ECCode: {
+        low: 0b01,
+        medium: 0b00,
+        quartile: 0b11,
+        high: 0b10,
+    },
+    formatMask: 0b101010000010010,
+    formatBits(ecc, maskIdx) {
+        const data = (info.ECCode[ecc] << 3) | maskIdx;
+        let d = data;
+        for (let i = 0; i < 10; i++)
+            d = (d << 1) ^ ((d >> 9) * 0b10100110111);
+        return ((data << 10) | d) ^ info.formatMask;
+    },
+    versionBits(ver) {
+        let d = ver;
+        for (let i = 0; i < 12; i++)
+            d = (d << 1) ^ ((d >> 11) * 0b1111100100101);
+        return (ver << 12) | d;
+    },
+    alphabet: {
+        numeric: alphabet('0123456789'),
+        alphanumerc: alphabet('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:'),
+    }, // as Record<EncodingType, ReturnType<typeof alphabet>>,
+    lengthBits(ver, type) {
+        const table = {
+            numeric: [10, 12, 14],
+            alphanumeric: [9, 11, 13],
+            byte: [8, 16, 16],
+            kanji: [8, 10, 12],
+            eci: [0, 0, 0],
+        };
+        return table[type][info.sizeType(ver)];
+    },
+    modeBits: {
+        numeric: '0001',
+        alphanumeric: '0010',
+        byte: '0100',
+        kanji: '1000',
+        eci: '0111',
+    },
+    capacity(ver, ecc) {
+        const bytes = BYTES[ver - 1];
+        const words = WORDS_PER_BLOCK[ecc][ver - 1];
+        const numBlocks = ECC_BLOCKS[ecc][ver - 1];
+        const blockLen = Math.floor(bytes / numBlocks) - words;
+        const shortBlocks = numBlocks - (bytes % numBlocks);
+        return {
+            words,
+            numBlocks,
+            shortBlocks,
+            blockLen,
+            capacity: (bytes - words * numBlocks) * 8,
+            total: (words + blockLen) * numBlocks + numBlocks - shortBlocks,
+        };
+    },
+};
+const PATTERNS = [
+    (x, y) => (x + y) % 2 == 0,
+    (_x, y) => y % 2 == 0,
+    (x, _y) => x % 3 == 0,
+    (x, y) => (x + y) % 3 == 0,
+    (x, y) => (Math.floor(y / 2) + Math.floor(x / 3)) % 2 == 0,
+    (x, y) => ((x * y) % 2) + ((x * y) % 3) == 0,
+    (x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 == 0,
+    (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 == 0,
+];
+// Galois field && reed-solomon encoding
+const GF = {
+    tables: ((p_poly) => {
+        const exp = fillArr(256, 0);
+        const log = fillArr(256, 0);
+        for (let i = 0, x = 1; i < 256; i++) {
+            exp[i] = x;
+            log[x] = i;
+            x <<= 1;
+            if (x & 0x100)
+                x ^= p_poly;
+        }
+        return { exp, log };
+    })(0x11d),
+    exp: (x) => GF.tables.exp[x],
+    log(x) {
+        if (x === 0)
+            throw new Error(`GF.log: invalid arg=${x}`);
+        return GF.tables.log[x] % 255;
+    },
+    mul(x, y) {
+        if (x === 0 || y === 0)
+            return 0;
+        return GF.tables.exp[(GF.tables.log[x] + GF.tables.log[y]) % 255];
+    },
+    add: (x, y) => x ^ y,
+    pow: (x, e) => GF.tables.exp[(GF.tables.log[x] * e) % 255],
+    inv(x) {
+        if (x === 0)
+            throw new Error(`GF.inverse: invalid arg=${x}`);
+        return GF.tables.exp[255 - GF.tables.log[x]];
+    },
+    polynomial(poly) {
+        if (poly.length == 0)
+            throw new Error('GF.polymomial: invalid length');
+        if (poly[0] !== 0)
+            return poly;
+        // Strip leading zeros
+        let i = 0;
+        for (; i < poly.length - 1 && poly[i] == 0; i++)
+            ;
+        return poly.slice(i);
+    },
+    monomial(degree, coefficient) {
+        if (degree < 0)
+            throw new Error(`GF.monomial: invalid degree=${degree}`);
+        if (coefficient == 0)
+            return [0];
+        let coefficients = fillArr(degree + 1, 0);
+        coefficients[0] = coefficient;
+        return GF.polynomial(coefficients);
+    },
+    degree: (a) => a.length - 1,
+    coefficient: (a, degree) => a[GF.degree(a) - degree],
+    mulPoly(a, b) {
+        if (a[0] === 0 || b[0] === 0)
+            return [0];
+        const res = fillArr(a.length + b.length - 1, 0);
+        for (let i = 0; i < a.length; i++) {
+            for (let j = 0; j < b.length; j++) {
+                res[i + j] = GF.add(res[i + j], GF.mul(a[i], b[j]));
+            }
+        }
+        return GF.polynomial(res);
+    },
+    mulPolyScalar(a, scalar) {
+        if (scalar == 0)
+            return [0];
+        if (scalar == 1)
+            return a;
+        const res = fillArr(a.length, 0);
+        for (let i = 0; i < a.length; i++)
+            res[i] = GF.mul(a[i], scalar);
+        return GF.polynomial(res);
+    },
+    mulPolyMonomial(a, degree, coefficient) {
+        if (degree < 0)
+            throw new Error('GF.mulPolyMonomial: invalid degree');
+        if (coefficient == 0)
+            return [0];
+        const res = fillArr(a.length + degree, 0);
+        for (let i = 0; i < a.length; i++)
+            res[i] = GF.mul(a[i], coefficient);
+        return GF.polynomial(res);
+    },
+    addPoly(a, b) {
+        if (a[0] === 0)
+            return b;
+        if (b[0] === 0)
+            return a;
+        let smaller = a;
+        let larger = b;
+        if (smaller.length > larger.length)
+            [smaller, larger] = [larger, smaller];
+        let sumDiff = fillArr(larger.length, 0);
+        let lengthDiff = larger.length - smaller.length;
+        let s = larger.slice(0, lengthDiff);
+        for (let i = 0; i < s.length; i++)
+            sumDiff[i] = s[i];
+        for (let i = lengthDiff; i < larger.length; i++)
+            sumDiff[i] = GF.add(smaller[i - lengthDiff], larger[i]);
+        return GF.polynomial(sumDiff);
+    },
+    remainderPoly(data, divisor) {
+        const out = Array.from(data);
+        for (let i = 0; i < data.length - divisor.length + 1; i++) {
+            const elm = out[i];
+            if (elm === 0)
+                continue;
+            for (let j = 1; j < divisor.length; j++) {
+                if (divisor[j] !== 0)
+                    out[i + j] = GF.add(out[i + j], GF.mul(divisor[j], elm));
+            }
+        }
+        return out.slice(data.length - divisor.length + 1, out.length);
+    },
+    divisorPoly(degree) {
+        let g = [1];
+        for (let i = 0; i < degree; i++)
+            g = GF.mulPoly(g, [1, GF.pow(2, i)]);
+        return g;
+    },
+    evalPoly(poly, a) {
+        if (a == 0)
+            return GF.coefficient(poly, 0); // Just return the x^0 coefficient
+        let res = poly[0];
+        for (let i = 1; i < poly.length; i++)
+            res = GF.add(GF.mul(a, res), poly[i]);
+        return res;
+    },
+    // TODO: cleanup
+    euclidian(a, b, R) {
+        // Force degree(a) >= degree(b)
+        if (GF.degree(a) < GF.degree(b))
+            [a, b] = [b, a];
+        let rLast = a;
+        let r = b;
+        let tLast = [0];
+        let t = [1];
+        // while degree of Ri ≥ t/2
+        while (2 * GF.degree(r) >= R) {
+            let rLastLast = rLast;
+            let tLastLast = tLast;
+            rLast = r;
+            tLast = t;
+            if (rLast[0] === 0)
+                throw new Error('rLast[0] === 0');
+            r = rLastLast;
+            let q = [0];
+            const dltInverse = GF.inv(rLast[0]);
+            while (GF.degree(r) >= GF.degree(rLast) && r[0] !== 0) {
+                const degreeDiff = GF.degree(r) - GF.degree(rLast);
+                const scale = GF.mul(r[0], dltInverse);
+                q = GF.addPoly(q, GF.monomial(degreeDiff, scale));
+                r = GF.addPoly(r, GF.mulPolyMonomial(rLast, degreeDiff, scale));
+            }
+            q = GF.mulPoly(q, tLast);
+            t = GF.addPoly(q, tLastLast);
+            if (GF.degree(r) >= GF.degree(rLast))
+                throw new Error(`Division failed r: ${r}, rLast: ${rLast}`);
+        }
+        const sigmaTildeAtZero = GF.coefficient(t, 0);
+        if (sigmaTildeAtZero == 0)
+            throw new Error('sigmaTilde(0) was zero');
+        const inverse = GF.inv(sigmaTildeAtZero);
+        return [GF.mulPolyScalar(t, inverse), GF.mulPolyScalar(r, inverse)];
+    },
+};
+function RS(eccWords) {
+    return {
+        encode(from) {
+            const d = GF.divisorPoly(eccWords);
+            const pol = Array.from(from);
+            pol.push(...d.slice(0, -1).fill(0));
+            return Uint8Array.from(GF.remainderPoly(pol, d));
+        },
+        decode(to) {
+            const res = to.slice();
+            const poly = GF.polynomial(Array.from(to));
+            // Find errors
+            let syndrome = fillArr(eccWords, 0);
+            let hasError = false;
+            for (let i = 0; i < eccWords; i++) {
+                const evl = GF.evalPoly(poly, GF.exp(i));
+                syndrome[syndrome.length - 1 - i] = evl;
+                if (evl !== 0)
+                    hasError = true;
+            }
+            if (!hasError)
+                return res;
+            syndrome = GF.polynomial(syndrome);
+            const monomial = GF.monomial(eccWords, 1);
+            const [errorLocator, errorEvaluator] = GF.euclidian(monomial, syndrome, eccWords);
+            // Error locations
+            const locations = fillArr(GF.degree(errorLocator), 0);
+            let e = 0;
+            for (let i = 1; i < 256 && e < locations.length; i++) {
+                if (GF.evalPoly(errorLocator, i) === 0)
+                    locations[e++] = GF.inv(i);
+            }
+            if (e !== locations.length)
+                throw new Error('RS.decode: invalid errors number');
+            for (let i = 0; i < locations.length; i++) {
+                const pos = res.length - 1 - GF.log(locations[i]);
+                if (pos < 0)
+                    throw new Error('RS.decode: invalid error location');
+                const xiInverse = GF.inv(locations[i]);
+                let denominator = 1;
+                for (let j = 0; j < locations.length; j++) {
+                    if (i === j)
+                        continue;
+                    denominator = GF.mul(denominator, GF.add(1, GF.mul(locations[j], xiInverse)));
+                }
+                res[pos] = GF.add(res[pos], GF.mul(GF.evalPoly(errorEvaluator, xiInverse), GF.inv(denominator)));
+            }
+            return res;
+        },
+    };
+}
+// Interleaves blocks
+function interleave(ver, ecc) {
+    const { words, shortBlocks, numBlocks, blockLen, total } = info.capacity(ver, ecc);
+    const rs = RS(words);
+    return {
+        encode(bytes) {
+            // Add error correction to bytes
+            const blocks = [];
+            const eccBlocks = [];
+            for (let i = 0; i < numBlocks; i++) {
+                const isShort = i < shortBlocks;
+                const len = blockLen + (isShort ? 0 : 1);
+                blocks.push(bytes.subarray(0, len));
+                eccBlocks.push(rs.encode(bytes.subarray(0, len)));
+                bytes = bytes.subarray(len);
+            }
+            const resBlocks = interleaveBytes(...blocks);
+            const resECC = interleaveBytes(...eccBlocks);
+            const res = new Uint8Array(resBlocks.length + resECC.length);
+            res.set(resBlocks);
+            res.set(resECC, resBlocks.length);
+            return res;
+        },
+        decode(data) {
+            if (data.length !== total)
+                throw new Error(`interleave.decode: len(data)=${data.length}, total=${total}`);
+            const blocks = [];
+            for (let i = 0; i < numBlocks; i++) {
+                const isShort = i < shortBlocks;
+                blocks.push(new Uint8Array(words + blockLen + (isShort ? 0 : 1)));
+            }
+            // Short blocks
+            let pos = 0;
+            for (let i = 0; i < blockLen; i++) {
+                for (let j = 0; j < numBlocks; j++)
+                    blocks[j][i] = data[pos++];
+            }
+            // Long blocks
+            for (let j = shortBlocks; j < numBlocks; j++)
+                blocks[j][blockLen] = data[pos++];
+            // ECC
+            for (let i = blockLen; i < blockLen + words; i++) {
+                for (let j = 0; j < numBlocks; j++) {
+                    const isShort = j < shortBlocks;
+                    blocks[j][i + (isShort ? 0 : 1)] = data[pos++];
+                }
+            }
+            // Decode
+            // Error-correct and copy data blocks together into a stream of bytes
+            const res = [];
+            for (const block of blocks)
+                res.push(...Array.from(rs.decode(block)).slice(0, -words));
+            return Uint8Array.from(res);
+        },
+    };
+}
+// Draw
+// Generic template per version+ecc+mask. Can be cached, to speedup calculations.
+function drawTemplate(ver, ecc, maskIdx, test = false) {
+    const size = info.size.encode(ver);
+    let b = new Bitmap(size + 2);
+    // Finder patterns
+    // We draw full pattern and later slice, since before addition of borders finder is truncated by one pixel on sides
+    const finder = new Bitmap(3).rect(0, 3, true).border(1, false).border(1, true).border(1, false);
+    b = b
+        .embed(0, finder) // top left
+        .embed({ x: -finder.width, y: 0 }, finder) // top right
+        .embed({ x: 0, y: -finder.height }, finder); // bottom left
+    b = b.rectSlice(1, size);
+    // Alignment patterns
+    const align = new Bitmap(1).rect(0, 1, true).border(1, false).border(1, true);
+    const alignPos = info.alignmentPatterns(ver);
+    for (const y of alignPos) {
+        for (const x of alignPos) {
+            if (b.data[y][x] !== undefined)
+                continue;
+            b.embed({ x: x - 2, y: y - 2 }, align); // center of pattern should be at position
+        }
+    }
+    // Timing patterns
+    b = b
+        .hLine({ x: 0, y: 6 }, Infinity, ({ x }, cur) => (cur === undefined ? x % 2 == 0 : cur))
+        .vLine({ x: 6, y: 0 }, Infinity, ({ y }, cur) => (cur === undefined ? y % 2 == 0 : cur));
+    // Format information
+    {
+        const bits = info.formatBits(ecc, maskIdx);
+        const getBit = (i) => !test && ((bits >> i) & 1) == 1;
+        // vertical
+        for (let i = 0; i < 6; i++)
+            b.data[i][8] = getBit(i); // right of top-left finder
+        // TODO: re-write as lines, like:
+        // b.vLine({ x: 8, y: 0 }, 6, ({ x, y }) => getBit(y));
+        for (let i = 6; i < 8; i++)
+            b.data[i + 1][8] = getBit(i); // after timing pattern
+        for (let i = 8; i < 15; i++)
+            b.data[size - 15 + i][8] = getBit(i); // right of bottom-left finder
+        // horizontal
+        for (let i = 0; i < 8; i++)
+            b.data[8][size - i - 1] = getBit(i); // under top-right finder
+        for (let i = 8; i < 9; i++)
+            b.data[8][15 - i - 1 + 1] = getBit(i); // VVV, after timing
+        for (let i = 9; i < 15; i++)
+            b.data[8][15 - i - 1] = getBit(i); // under top-left finder
+        b.data[size - 8][8] = !test; // bottom-left finder, right
+    }
+    // Version information
+    if (ver >= 7) {
+        const bits = info.versionBits(ver);
+        for (let i = 0; i < 18; i += 1) {
+            const bit = !test && ((bits >> i) & 1) == 1;
+            const x = Math.floor(i / 3);
+            const y = (i % 3) + size - 8 - 3;
+            // two copies
+            b.data[x][y] = bit;
+            b.data[y][x] = bit;
+        }
+    }
+    return b;
+}
+// zigzag: bottom->top && top->bottom
+function zigzag(tpl, maskIdx, fn) {
+    const size = tpl.height;
+    const pattern = PATTERNS[maskIdx];
+    // zig-zag pattern
+    let dir = -1;
+    let y = size - 1;
+    // two columns at time
+    for (let xOffset = size - 1; xOffset > 0; xOffset -= 2) {
+        if (xOffset == 6)
+            xOffset = 5; // skip vertical timing pattern
+        for (;; y += dir) {
+            for (let j = 0; j < 2; j += 1) {
+                const x = xOffset - j;
+                if (tpl.data[y][x] !== undefined)
+                    continue; // skip already written elements
+                fn(x, y, pattern(x, y));
+            }
+            if (y + dir < 0 || y + dir >= size)
+                break;
+        }
+        dir = -dir; // change direction
+    }
+}
+// NOTE: byte encoding is just representation, QR works with strings only. Most decoders will fail on raw byte array,
+// since they expect unicode or other text encoding inside bytes
+function detectType(str) {
+    let type = 'numeric';
+    for (let x of str) {
+        if (info.alphabet.numeric.has(x))
+            continue;
+        type = 'alphanumeric';
+        if (!info.alphabet.alphanumerc.has(x))
+            return 'byte';
+    }
+    return type;
+}
+/**
+ * @example utf8ToBytes('abc') // new Uint8Array([97, 98, 99])
+ */
+function utf8ToBytes(str) {
+    if (typeof str !== 'string')
+        throw new Error(`utf8ToBytes expected string, got ${typeof str}`);
+    return new Uint8Array(new TextEncoder().encode(str)); // https://bugzil.la/1681809
+}
+function encode(ver, ecc, data, type) {
+    let encoded = '';
+    let dataLen = data.length;
+    if (type === 'numeric') {
+        const t = info.alphabet.numeric.decode(data.split(''));
+        const n = t.length;
+        for (let i = 0; i < n - 2; i += 3)
+            encoded += bin(t[i] * 100 + t[i + 1] * 10 + t[i + 2], 10);
+        if (n % 3 === 1) {
+            encoded += bin(t[n - 1], 4);
+        }
+        else if (n % 3 === 2) {
+            encoded += bin(t[n - 2] * 10 + t[n - 1], 7);
+        }
+    }
+    else if (type === 'alphanumeric') {
+        const t = info.alphabet.alphanumerc.decode(data.split(''));
+        const n = t.length;
+        for (let i = 0; i < n - 1; i += 2)
+            encoded += bin(t[i] * 45 + t[i + 1], 11);
+        if (n % 2 == 1)
+            encoded += bin(t[n - 1], 6); // pad if odd number of chars
+    }
+    else if (type === 'byte') {
+        const utf8 = utf8ToBytes(data);
+        dataLen = utf8.length;
+        encoded = Array.from(utf8)
+            .map((i) => bin(i, 8))
+            .join('');
+    }
+    else {
+        throw new Error('encode: unsupported type');
+    }
+    const { capacity } = info.capacity(ver, ecc);
+    const len = bin(dataLen, info.lengthBits(ver, type));
+    let bits = info.modeBits[type] + len + encoded;
+    if (bits.length > capacity)
+        throw new Error('Capacity overflow');
+    // Terminator
+    bits += '0'.repeat(Math.min(4, Math.max(0, capacity - bits.length)));
+    // Pad bits string untill full byte
+    if (bits.length % 8)
+        bits += '0'.repeat(8 - (bits.length % 8));
+    // Add padding until capacity is full
+    const padding = '1110110000010001';
+    for (let idx = 0; bits.length !== capacity; idx++)
+        bits += padding[idx % padding.length];
+    // Convert a bitstring to array of bytes
+    const bytes = Uint8Array.from(bits.match(/(.{8})/g).map((i) => Number(`0b${i}`)));
+    return interleave(ver, ecc).encode(bytes);
+}
+// DRAW
+function drawQR(ver, ecc, data, maskIdx, test = false) {
+    const b = drawTemplate(ver, ecc, maskIdx, test);
+    let i = 0;
+    const need = 8 * data.length;
+    zigzag(b, maskIdx, (x, y, mask) => {
+        let value = false;
+        if (i < need) {
+            value = ((data[i >>> 3] >> ((7 - i) & 7)) & 1) !== 0;
+            i++;
+        }
+        b.data[y][x] = value !== mask; // !== as xor
+    });
+    if (i !== need)
+        throw new Error('QR: bytes left after draw');
+    return b;
+}
+function penalty(bm) {
+    const inverse = bm.inverse();
+    // Adjacent modules in row/column in same | No. of modules = (5 + i) color
+    const sameColor = (row) => {
+        let res = 0;
+        for (let i = 0, same = 1, last = undefined; i < row.length; i++) {
+            if (last === row[i]) {
+                same++;
+                if (i !== row.length - 1)
+                    continue; // handle last element
+            }
+            if (same >= 5)
+                res += 3 + (same - 5);
+            last = row[i];
+            same = 1;
+        }
+        return res;
+    };
+    let adjacent = 0;
+    bm.data.forEach((row) => (adjacent += sameColor(row)));
+    inverse.data.forEach((column) => (adjacent += sameColor(column)));
+    // Block of modules in same color (Block size = 2x2)
+    let box = 0;
+    let b = bm.data;
+    const lastW = bm.width - 1;
+    const lastH = bm.height - 1;
+    for (let x = 0; x < lastW; x++) {
+        for (let y = 0; y < lastH; y++) {
+            const x1 = x + 1;
+            const y1 = y + 1;
+            if (b[x][y] === b[x1][y] && b[x1][y] === b[x][y1] && b[x1][y] === b[x1][y1]) {
+                box += 3;
+            }
+        }
+    }
+    // 1:1:3:1:1 ratio (dark:light:dark:light:dark) pattern in row/column, preceded or followed by light area 4 modules wide
+    const finderPattern = (row) => {
+        const finderPattern = [true, false, true, true, true, false, true]; // dark:light:dark:light:dark
+        const lightPattern = [false, false, false, false]; // light area 4 modules wide
+        const p1 = [...finderPattern, ...lightPattern];
+        const p2 = [...lightPattern, ...finderPattern];
+        let res = 0;
+        for (let i = 0; i < row.length; i++) {
+            if (includesAt(row, p1, i))
+                res += 40;
+            if (includesAt(row, p2, i))
+                res += 40;
+        }
+        return res;
+    };
+    let finder = 0;
+    for (const row of bm.data)
+        finder += finderPattern(row);
+    for (const column of inverse.data)
+        finder += finderPattern(column);
+    // Proportion of dark modules in entire symbol
+    // Add 10 points to a deviation of 5% increment or decrement in the proportion
+    // ratio of dark module from the referential 50%
+    let darkPixels = 0;
+    bm.rectRead(0, Infinity, (_c, val) => (darkPixels += val ? 1 : 0));
+    const darkPercent = (darkPixels / (bm.height * bm.width)) * 100;
+    const dark = 10 * Math.floor(Math.abs(darkPercent - 50) / 5);
+    return adjacent + box + finder + dark;
+}
+// Selects best mask according to penalty, if no mask is provided
+function drawQRBest(ver, ecc, data, maskIdx) {
+    if (maskIdx === undefined) {
+        const bestMask = best();
+        for (let mask = 0; mask < PATTERNS.length; mask++)
+            bestMask.add(penalty(drawQR(ver, ecc, data, mask, true)), mask);
+        maskIdx = bestMask.get();
+    }
+    if (maskIdx === undefined)
+        throw new Error('Cannot find mask'); // Should never happen
+    return drawQR(ver, ecc, data, maskIdx);
+}
+function validateECC(ec) {
+    if (!exports.ECMode.includes(ec))
+        throw new Error(`Invalid error correction mode=${ec}. Expected: ${exports.ECMode}`);
+}
+function validateEncoding(enc) {
+    if (!exports.Encoding.includes(enc))
+        throw new Error(`Encoding: invalid mode=${enc}. Expected: ${exports.Encoding}`);
+    if (enc === 'kanji' || enc === 'eci')
+        throw new Error(`Encoding: ${enc} is not supported (yet?).`);
+}
+function validateMask(mask) {
+    if (![0, 1, 2, 3, 4, 5, 6, 7].includes(mask) || !PATTERNS[mask])
+        throw new Error(`Invalid mask=${mask}. Expected number [0..7]`);
+}
+function encodeQR(text, output = 'raw', opts = {}) {
+    const ecc = opts.ecc !== undefined ? opts.ecc : 'medium';
+    validateECC(ecc);
+    const encoding = opts.encoding !== undefined ? opts.encoding : detectType(text);
+    validateEncoding(encoding);
+    if (opts.mask !== undefined)
+        validateMask(opts.mask);
+    let ver = opts.version;
+    let data, err = new Error('Unknown error');
+    if (ver !== undefined) {
+        validateVersion(ver);
+        data = encode(ver, ecc, text, encoding);
+    }
+    else {
+        // If no version is provided, try to find smallest one which fits
+        // Currently just scans all version, can be significantly speedup if needed
+        for (let i = 1; i <= 40; i++) {
+            try {
+                data = encode(i, ecc, text, encoding);
+                ver = i;
+                break;
+            }
+            catch (e) {
+                err = e;
+            }
+        }
+    }
+    if (!ver || !data)
+        throw err;
+    let res = drawQRBest(ver, ecc, data, opts.mask);
+    res.assertDrawn();
+    const border = opts.border === undefined ? 2 : opts.border;
+    if (!Number.isSafeInteger(border))
+        throw new Error(`invalid border type=${typeof border}`);
+    res = res.border(border, false); // Add border
+    if (opts.scale !== undefined)
+        res = res.scale(opts.scale); // Scale image
+    if (output === 'raw')
+        return res.data;
+    else if (output === 'ascii')
+        return res.toASCII();
+    else if (output === 'svg')
+        return res.toSVG();
+    else if (output === 'gif')
+        return res.toGIF();
+    else if (output === 'term')
+        return res.toTerm();
+    else
+        throw new Error(`Unknown output: ${output}`);
+}
+exports.default = encodeQR;
+exports.utils = {
+    best,
+    bin,
+    drawTemplate,
+    fillArr,
+    info,
+    interleave,
+    validateVersion,
+    zigzag,
+};
+// Unsafe API utils, exported only for tests
+exports._tests = {
+    Bitmap,
+    info,
+    detectType,
+    encode,
+    drawQR,
+    penalty,
+    PATTERNS,
+};
+// Type tests
+// const o1 = qr('test', 'ascii');
+// const o2 = qr('test', 'raw');
+// const o3 = qr('test', 'gif');
+// const o4 = qr('test', 'svg');
+// const o5 = qr('test', 'term');
+
+
+return encodeQR;
+})();
+</script>
 <script>
 const RELEASE = 'v001';
 </script>
 <script>
 'use strict';
 
+// (A) Region-locked DE tool: full UI in German (de) and English (en); other languages fall back to en.
 const messages = {
-  "en": {
-    "name": "English",
-    "pastTitle": "Version history",
-    "pastCurrent": "Current version",
-    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
-    "openPast": "Open",
-    "savePast": "Download",
-    "pastAll": "Show all versions",
-    "pastLoading": "Loading…",
-    "pastEmpty": "No earlier versions available.",
-    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
-    "language": "Language",
-    "auto": "Automatic",
-    "help": "Help",
-    "close": "Close",
-    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
-    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
-    "download": "Download offline HTML",
-    "browserUpdates": "Your browser checks for updates when you open this page.",
-    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
-    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
-    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
-    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
-    "feedback": "Report issue / suggestion / wish",
-    "clear": "Clear",
-    "checkUpdate": "Check for updates and install",
-    "checking": "Checking…",
-    "latest": "Already up to date.",
-    "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
-  },
-  "zh-TW": {
-    "name": "繁體中文",
-    "pastTitle": "歷史版本",
-    "pastCurrent": "目前版本",
-    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
-    "openPast": "開啟",
-    "savePast": "下載",
-    "pastAll": "顯示全部版本",
-    "pastLoading": "載入中…",
-    "pastEmpty": "目前沒有可用的舊版。",
-    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
-    "language": "語言",
-    "auto": "自動偵測",
-    "help": "使用說明",
-    "close": "關閉",
-    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
-    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
-    "download": "下載離線版 HTML",
-    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
-    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
-    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
-    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
-    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "feedback": "回報問題／建議／敲碗",
-    "clear": "清除",
-    "checkUpdate": "檢查更新並安裝",
-    "checking": "檢查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
-  },
-  "zh-CN": {
-    "name": "简体中文",
-    "pastTitle": "历史版本",
-    "pastCurrent": "当前版本",
-    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
-    "openPast": "打开",
-    "savePast": "下载",
-    "pastAll": "显示全部版本",
-    "pastLoading": "正在加载…",
-    "pastEmpty": "暂无可用的旧版。",
-    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
-    "language": "语言",
-    "auto": "自动检测",
-    "help": "使用说明",
-    "close": "关闭",
-    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
-    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
-    "download": "下载离线版 HTML",
-    "browserUpdates": "浏览器每次打开时自动检查并更新。",
-    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
-    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
-    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
-    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "feedback": "反馈问题／建议／许愿",
-    "clear": "清除",
-    "checkUpdate": "检查更新并安装",
-    "checking": "检查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
-  },
-  "ja": {
-    "name": "日本語",
-    "pastTitle": "バージョン履歴",
-    "pastCurrent": "現在のバージョン",
-    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
-    "openPast": "開く",
-    "savePast": "ダウンロード",
-    "pastAll": "すべてのバージョンを表示",
-    "pastLoading": "読み込み中…",
-    "pastEmpty": "利用できる旧版はありません。",
-    "pastUnavailable": "接続を確認して履歴を開き直してください。",
-    "language": "言語",
-    "auto": "自動",
-    "help": "使い方",
-    "close": "閉じる",
-    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
-    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
-    "download": "オフライン版 HTML を保存",
-    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
-    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
-    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
-    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
-    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "feedback": "不具合報告・ご提案・リクエスト",
-    "clear": "クリア",
-    "checkUpdate": "更新を確認してインストール",
-    "checking": "確認中…",
-    "latest": "最新のバージョンです。",
-    "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
-  },
-  "ko": {
-    "name": "한국어",
-    "pastTitle": "버전 기록",
-    "pastCurrent": "현재 버전",
-    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
-    "openPast": "열기",
-    "savePast": "다운로드",
-    "pastAll": "모든 버전 표시",
-    "pastLoading": "불러오는 중…",
-    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
-    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
-    "language": "언어",
-    "auto": "자동",
-    "help": "도움말",
-    "close": "닫기",
-    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
-    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
-    "download": "오프라인 HTML 다운로드",
-    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
-    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
-    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
-    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
-    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "feedback": "문제 신고 / 제안 / 새 앱 요청",
-    "clear": "초기화",
-    "checkUpdate": "업데이트 확인 및 설치",
-    "checking": "확인 중…",
-    "latest": "최신 버전입니다.",
-    "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
-  },
-  "es": {
-    "name": "Español",
-    "pastTitle": "Historial de versiones",
-    "pastCurrent": "Versión actual",
-    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
-    "openPast": "Abrir",
-    "savePast": "Descargar",
-    "pastAll": "Ver todas las versiones",
-    "pastLoading": "Cargando…",
-    "pastEmpty": "No hay versiones anteriores disponibles.",
-    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ayuda",
-    "close": "Cerrar",
-    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
-    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
-    "download": "Descargar HTML sin conexión",
-    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
-    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
-    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
-    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
-    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "feedback": "Reportar problema / sugerencia / idea",
-    "clear": "Borrar",
-    "checkUpdate": "Buscar e instalar actualizaciones",
-    "checking": "Buscando…",
-    "latest": "Ya tienes la última versión.",
-    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
-  },
-  "pt": {
-    "name": "Português",
-    "pastTitle": "Histórico de versões",
-    "pastCurrent": "Versão atual",
-    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
-    "openPast": "Abrir",
-    "savePast": "Baixar",
-    "pastAll": "Ver todas as versões",
-    "pastLoading": "Carregando…",
-    "pastEmpty": "Não há versões anteriores disponíveis.",
-    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ajuda",
-    "close": "Fechar",
-    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
-    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
-    "download": "Baixar HTML para uso offline",
-    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
-    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
-    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
-    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
-    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "feedback": "Relatar problema / sugestão / ideia",
-    "clear": "Limpar",
-    "checkUpdate": "Verificar e instalar atualizações",
-    "checking": "Verificando…",
-    "latest": "Você já tem a versão mais recente.",
-    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
-  },
-  "fr": {
-    "name": "Français",
-    "pastTitle": "Historique des versions",
-    "pastCurrent": "Version actuelle",
-    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
-    "openPast": "Ouvrir",
-    "savePast": "Télécharger",
-    "pastAll": "Voir toutes les versions",
-    "pastLoading": "Chargement…",
-    "pastEmpty": "Aucune version antérieure disponible.",
-    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
-    "language": "Langue",
-    "auto": "Automatique",
-    "help": "Aide",
-    "close": "Fermer",
-    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
-    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
-    "download": "Télécharger le fichier HTML hors ligne",
-    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
-    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
-    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
-    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
-    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "feedback": "Signaler un bug / suggestion / idée",
-    "clear": "Effacer",
-    "checkUpdate": "Rechercher et installer les mises à jour",
-    "checking": "Vérification…",
-    "latest": "La version est à jour.",
-    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
-  },
   "de": {
     "name": "Deutsch",
+    "appTitle": "§19 Rechner",
+    "appSubtitle": "Kleinunternehmer-Grenzen & §14-Rechnung (DE)",
+    "regionTag": "Nur für Deutschland (§ 19 & § 14 UStG)",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe & Einstellungen",
+    "close": "Schließen",
+    "shareTool": "Tool teilen",
+    "shareDone": "Link und Kurzinfo geteilt.",
+    "shareCopied": "Tool-Link in die Zwischenablage kopiert.",
+    "shareFailed": "Kopieren nicht möglich. Bitte URL manuell teilen.",
+    "shareSummary": "§19 Kleinunternehmer Rechner (DE) — 25.000 €/100.000 € Umsatzgrenzen prüfen & §14-Rechnung mit SEPA-QR drucken. 100 % lokal & offline.",
+    "tabThresholds": "§19 Grenzen",
+    "tabInvoice": "Rechnung",
+    "tabPreview": "Vorschau",
+    "statusTitle": "Kleinunternehmer-Status",
+    "statusActive": "§19 aktiv",
+    "statusNear": "Nahe Grenze",
+    "statusExceeded": "Grenze überschritten",
+    "verdictActive": "Beide Umsatzgrenzen sind eingehalten. Rechnungen können ohne Umsatzsteuer nach § 19 UStG gestellt werden.",
+    "verdictNear": "Achtung: Über 80 % einer Grenze erreicht. Behalten Sie neue Rechnungen taggenau im Blick.",
+    "verdictExceededPrior": "Vorjahresumsatz über 25.000 €: Im laufenden Jahr gilt die Regelbesteuerung (keine §19-Befreiung).",
+    "verdictExceededCurrent": "Laufende Grenze überschritten: Ab dem überschreitenden Umsatz gilt sofort die Regelbesteuerung!",
+    "verdictInvoiceCrosses": "Mit dieser Rechnung ({invoice}) wird die Grenze von {limit} überschritten. Ab diesem Umsatz ist Umsatzsteuer auszuweisen.",
+    "modeLabel": "Unternehmensstatus",
+    "modeExisting": "Bestandsunternehmen (25k / 100k €)",
+    "modeStartup": "Gründungsjahr (max. 25k €)",
+    "priorYearLabel": "Vorjahresumsatz (Netto, EUR)",
+    "priorLimitNote": "Grenze Vorjahr: 25.000,00 €",
+    "priorStartupNote": "Im Gründungsjahr kein Vorjahresumsatz",
+    "baseRevenueLabel": "Bisheriger Jahresumsatz (Netto, EUR)",
+    "ledgerSumLabel": "Gebuchte Rechnungen",
+    "currentTotalLabel": "Laufender Jahresumsatz gesamt",
+    "withInvoiceLabel": "Mit aktueller Rechnung",
+    "remainingLabel": "Verbleibend",
+    "overByLabel": "Überschritten um",
+    "limitPrior": "Vorjahr · 25.000 €",
+    "limitCurrent": "Laufendes Jahr · {limit}",
+    "createInvoiceCta": "Rechnung erstellen",
+    "loadSample": "Beispiel laden",
+    "sampleLoaded": "Berliner Beispieldaten geladen.",
+    "ledgerTitle": "Einnahmen-Log (lokal)",
+    "ledgerEmpty": "Noch keine gebuchten Rechnungen. Über „Im Tracker buchen“ erfassen.",
+    "clearLedger": "Log leeren",
+    "ledgerCleared": "Einnahmen-Log geleert.",
+    "undo": "Rückgängig",
+    "restored": "Wiederhergestellt.",
+    "entryDeleted": "Eintrag entfernt.",
+    "deleteEntry": "Entfernen",
+    "secSender": "1. Absender (Leistender Unternehmer)",
+    "senderName": "Name / Firma",
+    "senderStreet": "Straße & Hausnummer",
+    "senderCity": "PLZ & Ort",
+    "senderTaxId": "Steuernummer oder USt-IdNr.",
+    "secRecipient": "2. Empfänger (Kunde)",
+    "recipientName": "Name / Firma",
+    "recipientStreet": "Straße & Hausnummer",
+    "recipientCity": "PLZ & Ort",
+    "smallInvoiceHint": "Kleinbetragsrechnung (≤ 250 € nach § 33 UStDV): Empfängerdaten sind rechtlich optional, für B2B jedoch empfohlen.",
+    "secMeta": "3. Rechnungsdaten",
+    "invNumber": "Rechnungsnummer",
+    "invDate": "Rechnungsdatum",
+    "invServiceDate": "Leistungsdatum / -zeitraum",
+    "invTerms": "Zahlungsziel",
+    "invNoticePreset": "§19-Pflichthinweis",
+    "noticeOpt1": "Standard: Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.",
+    "noticeOpt2": "Ausführlich: Als Kleinunternehmer im Sinne von § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet.",
+    "noticeOpt3": "Kurz: Kein Ausweis von Umsatzsteuer, da Kleinunternehmer gemäß § 19 UStG.",
+    "secItems": "4. Leistungen (Positionen)",
+    "itemDesc": "Beschreibung",
+    "itemQty": "Menge",
+    "itemUnit": "Einheit",
+    "itemPrice": "Einzelpreis (€)",
+    "addItem": "Position hinzufügen",
+    "removeItem": "Position entfernen",
+    "netSumLabel": "Gesamtbetrag (0 % USt.)",
+    "secSepa": "5. SEPA-QR-Code / GiroCode (optional)",
+    "sepaEnable": "SEPA-QR-Code (GiroCode EPC069-12) auf Rechnung anzeigen",
+    "sepaHolder": "Kontoinhaber (leer = Absender)",
+    "sepaIban": "IBAN",
+    "sepaBic": "BIC (optional im EWR)",
+    "sepaRef": "Verwendungszweck (leer = Rechnungsnr.)",
+    "ibanValid": "IBAN gültig",
+    "ibanInvalid": "IBAN-Prüfziffer ungültig",
+    "ibanIncomplete": "IBAN eingeben, um GiroCode zu erzeugen",
+    "printPdf": "Drucken / PDF",
+    "printToast": "Druckdialog geöffnet (als PDF speicherbar).",
+    "bookInvoice": "Im Tracker buchen",
+    "bookedToast": "Rechnung {nr} ({amount}) gebucht.",
+    "bookZeroError": "Bitte zuerst einen Betrag > 0 € eingeben.",
+    "copyNotice": "§19-Hinweis kopieren",
+    "noticeCopied": "§19-Hinweis kopiert.",
+    "docInvoiceHeading": "RECHNUNG",
+    "docNumber": "Rechnungs-Nr.",
+    "docDate": "Rechnungsdatum",
+    "docServiceDate": "Leistungsdatum",
+    "docTaxId": "Steuernummer",
+    "docColDesc": "Leistung / Beschreibung",
+    "docColQty": "Menge",
+    "docColUnit": "Einzelpreis",
+    "docColTotal": "Gesamt",
+    "docTotal": "Rechnungsbetrag",
+    "docVatZero": "Umsatzsteuer (0 %)",
+    "docPayTerms": "Zahlungsbedingungen",
+    "docBankDetails": "Bankverbindung",
+    "docQrCaption": "GiroCode (EPC069-12) · Mit Banking-App scannen",
+    "docCrossWarning": "Hinweis: Diese Rechnung überschreitet die §19-Grenze ({limit}) und unterliegt ggf. der Regelbesteuerung.",
+    "disclaimer": "Hinweis: Nur zur lokalen Orientierung und Rechnungsvorbereitung — keine Rechts- oder Steuerberatung. Grundlage: § 19 & § 14 UStG (JStG 2024, gültig ab 01.01.2025 / 2026: 25.000 € Vorjahr, 100.000 € laufendes Jahr bzw. 25.000 € im Gründungsjahr; EPC069-12 v002).",
+    "guideTitle": "Kurzanleitung (Deutschland)",
+    "guideSection1": "<strong>§ 19 UStG Grenzen (seit 2025 / 2026):</strong> Vorjahresumsatz maximal <strong>25.000 €</strong> und laufender Umsatz maximal <strong>100.000 €</strong> (Netto). Im <strong>Gründungsjahr</strong> gilt eine harte Grenze von <strong>25.000 €</strong> ohne Zwölftelung. Die 100.000 €-Grenze wirkt sofort ab dem überschreitenden Umsatz.",
+    "guideSection2": "<strong>§ 14 UStG & E-Rechnung:</strong> Füllen Sie Absender, Steuernummer, fortlaufende Rechnungsnummer, Leistungsdatum und den zwingenden <strong>§19-Hinweis</strong> aus. Kleinunternehmer dürfen 2025/2026 weiterhin PDF- oder Papierrechnungen ausstellen (B2B-Empfangspflicht für E-Rechnungen besteht dennoch).",
+    "guideSection3": "<strong>SEPA GiroCode (EPC069-12):</strong> Geben Sie eine gültige IBAN ein, um einen scanbaren Zahlungs-QR direkt auf der A4-Rechnung zu drucken. Alle Daten bleiben zu <strong>100 % lokal im Browser</strong> (kein Server-Upload).",
+    "resetAll": "Alle lokalen Daten zurücksetzen",
+    "resetConfirm": "Alle gespeicherten Firmen-, Rechnungs- und Umsatzdaten lokal löschen?",
+    "resetDone": "Alle lokalen Daten zurückgesetzt.",
+    "fatalMessage": "Ein unerwarteter Fehler ist aufgetreten. Ihre Daten bleiben lokal.",
+    "fatalRecover": "Einstellungen zurücksetzen & neu laden",
     "pastTitle": "Versionsverlauf",
     "pastCurrent": "Aktuelle Version",
     "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
@@ -393,10 +2318,6 @@ const messages = {
     "pastLoading": "Wird geladen…",
     "pastEmpty": "Keine älteren Versionen verfügbar.",
     "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
-    "language": "Sprache",
-    "auto": "Automatisch",
-    "help": "Hilfe",
-    "close": "Schließen",
     "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
     "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
     "download": "HTML für die Offline-Nutzung laden",
@@ -406,302 +2327,162 @@ const messages = {
     "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
     "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
     "feedback": "Problem melden / Vorschlag / Wunsch",
-    "clear": "Löschen",
+    "otherApps": "Weitere Apps von TaiOne ansehen ↗",
     "checkUpdate": "Updates suchen und installieren",
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
     "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
   },
-  "it": {
-    "name": "Italiano",
-    "pastTitle": "Cronologia versioni",
-    "pastCurrent": "Versione attuale",
-    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
-    "openPast": "Apri",
-    "savePast": "Scarica",
-    "pastAll": "Mostra tutte le versioni",
-    "pastLoading": "Caricamento…",
-    "pastEmpty": "Nessuna versione precedente disponibile.",
-    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
-    "language": "Lingua",
-    "auto": "Automatica",
-    "help": "Guida",
-    "close": "Chiudi",
-    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
-    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
-    "download": "Scarica HTML per l’uso offline",
-    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
-    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
-    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
-    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
-    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "feedback": "Segnala problema / suggerimento / idea",
-    "clear": "Azzera",
-    "checkUpdate": "Cerca e installa aggiornamenti",
-    "checking": "Verifica in corso…",
-    "latest": "Hai già la versione più recente.",
-    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
-  },
-  "ru": {
-    "name": "Русский",
-    "pastTitle": "История версий",
-    "pastCurrent": "Текущая версия",
-    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
-    "openPast": "Открыть",
-    "savePast": "Скачать",
-    "pastAll": "Все версии",
-    "pastLoading": "Загрузка…",
-    "pastEmpty": "Нет доступных предыдущих версий.",
-    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
-    "language": "Язык",
-    "auto": "Автоматически",
-    "help": "Справка",
-    "close": "Закрыть",
-    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
-    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
-    "download": "Скачать HTML для работы офлайн",
-    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
-    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
-    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
-    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
-    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "feedback": "Сообщить о проблеме / идея / пожелание",
-    "clear": "Сброс",
-    "checkUpdate": "Проверить и установить обновления",
-    "checking": "Проверка…",
-    "latest": "У вас последняя версия.",
-    "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
-  },
-  "tr": {
-    "name": "Türkçe",
-    "pastTitle": "Sürüm geçmişi",
-    "pastCurrent": "Geçerli sürüm",
-    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
-    "openPast": "Aç",
-    "savePast": "İndir",
-    "pastAll": "Tüm sürümleri göster",
-    "pastLoading": "Yükleniyor…",
-    "pastEmpty": "Önceki sürüm yok.",
-    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
-    "language": "Dil",
-    "auto": "Otomatik",
-    "help": "Yardım",
-    "close": "Kapat",
-    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
-    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
-    "download": "Çevrimdışı HTML dosyasını indir",
-    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
-    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
-    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
-    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
-    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
-    "clear": "Sıfırla",
-    "checkUpdate": "Güncellemeleri denetle ve yükle",
-    "checking": "Kontrol ediliyor…",
-    "latest": "Sürüm güncel.",
-    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
-  },
-  "ar": {
-    "name": "العربية",
-    "pastTitle": "سجل الإصدارات",
-    "pastCurrent": "الإصدار الحالي",
-    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
-    "openPast": "فتح",
-    "savePast": "تنزيل",
-    "pastAll": "عرض كل الإصدارات",
-    "pastLoading": "جارٍ التحميل…",
-    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
-    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
-    "language": "اللغة",
-    "auto": "تلقائي",
-    "help": "المساعدة",
-    "close": "إغلاق",
-    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
-    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
-    "download": "تنزيل ملف HTML للعمل دون اتصال",
-    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
-    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
-    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
-    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
-    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
-    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
-    "clear": "مسح",
-    "checkUpdate": "التحقق من التحديثات وتثبيتها",
-    "checking": "جارٍ التحقّق…",
-    "latest": "لديك أحدث إصدار.",
-    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
-  },
-  "hi": {
-    "name": "हिन्दी",
-    "pastTitle": "संस्करण इतिहास",
-    "pastCurrent": "मौजूदा संस्करण",
-    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
-    "openPast": "खोलें",
-    "savePast": "डाउनलोड करें",
-    "pastAll": "सभी संस्करण दिखाएँ",
-    "pastLoading": "लोड हो रहा है…",
-    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
-    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
-    "language": "भाषा",
-    "auto": "स्वचालित",
-    "help": "सहायता",
-    "close": "बंद करें",
-    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
-    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
-    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
-    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
-    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
-    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
-    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
-    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
-    "clear": "रीसेट",
-    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
-    "checking": "जाँच जारी है…",
-    "latest": "आपके पास नवीनतम संस्करण है।",
-    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
-  },
-  "bn": {
-    "name": "বাংলা",
-    "pastTitle": "সংস্করণের ইতিহাস",
-    "pastCurrent": "বর্তমান সংস্করণ",
-    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
-    "openPast": "খুলুন",
-    "savePast": "ডাউনলোড",
-    "pastAll": "সব সংস্করণ দেখুন",
-    "pastLoading": "লোড হচ্ছে…",
-    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
-    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
-    "language": "ভাষা",
-    "auto": "স্বয়ংক্রিয়",
-    "help": "সহায়তা",
-    "close": "বন্ধ করুন",
-    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
-    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
-    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
-    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
-    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
-    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
-    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
-    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
-    "clear": "মুছুন",
-    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
-    "checking": "যাচাই চলছে…",
-    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
-    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
-  },
-  "id": {
-    "name": "Bahasa Indonesia",
-    "pastTitle": "Riwayat versi",
-    "pastCurrent": "Versi saat ini",
-    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
-    "openPast": "Buka",
-    "savePast": "Unduh",
-    "pastAll": "Tampilkan semua versi",
-    "pastLoading": "Memuat…",
-    "pastEmpty": "Belum ada versi sebelumnya.",
-    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
-    "language": "Bahasa",
-    "auto": "Otomatis",
-    "help": "Bantuan",
-    "close": "Tutup",
-    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
-    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
-    "download": "Unduh HTML untuk penggunaan offline",
-    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
-    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
-    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
-    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
-    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "feedback": "Laporkan masalah / saran / ide aplikasi",
-    "clear": "Hapus",
-    "checkUpdate": "Periksa dan instal pembaruan",
-    "checking": "Memeriksa…",
-    "latest": "Versi sudah terbaru.",
-    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
-  },
-  "vi": {
-    "name": "Tiếng Việt",
-    "pastTitle": "Lịch sử phiên bản",
-    "pastCurrent": "Phiên bản hiện tại",
-    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
-    "openPast": "Mở",
-    "savePast": "Tải xuống",
-    "pastAll": "Hiện tất cả phiên bản",
-    "pastLoading": "Đang tải…",
-    "pastEmpty": "Chưa có phiên bản cũ.",
-    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
-    "language": "Ngôn ngữ",
-    "auto": "Tự động",
-    "help": "Hướng dẫn",
-    "close": "Đóng",
-    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
-    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
-    "download": "Tải tệp HTML dùng ngoại tuyến",
-    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
-    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
-    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
-    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
-    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
-    "clear": "Xóa",
-    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
-    "checking": "Đang kiểm tra…",
-    "latest": "Bạn đang dùng phiên bản mới nhất.",
-    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
-  },
-  "th": {
-    "name": "ไทย",
-    "pastTitle": "ประวัติเวอร์ชัน",
-    "pastCurrent": "เวอร์ชันปัจจุบัน",
-    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
-    "openPast": "เปิด",
-    "savePast": "ดาวน์โหลด",
-    "pastAll": "แสดงทุกเวอร์ชัน",
-    "pastLoading": "กำลังโหลด…",
-    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
-    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
-    "language": "ภาษา",
-    "auto": "อัตโนมัติ",
-    "help": "วิธีใช้",
-    "close": "ปิด",
-    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
-    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
-    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
-    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
-    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
-    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
-    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
-    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
-    "clear": "ล้าง",
-    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
-    "checking": "กำลังตรวจสอบ…",
-    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
-    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  "en": {
+    "name": "English",
+    "appTitle": "§19 Rechner",
+    "appSubtitle": "German §19 VAT-Exemption & §14 Invoice (DE)",
+    "regionTag": "Germany only (§ 19 & § 14 UStG)",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Settings",
+    "close": "Close",
+    "shareTool": "Share tool",
+    "shareDone": "Link and summary shared.",
+    "shareCopied": "Tool link copied to clipboard.",
+    "shareFailed": "Could not copy. Please share the URL manually.",
+    "shareSummary": "§19 Kleinunternehmer Rechner (Germany) — Track 25k/100k EUR VAT-exemption limits and print compliant §14 invoices with SEPA QR. 100% local & offline.",
+    "tabThresholds": "§19 Limits",
+    "tabInvoice": "Invoice",
+    "tabPreview": "Preview",
+    "statusTitle": "Kleinunternehmer Status",
+    "statusActive": "§19 eligible",
+    "statusNear": "Near limit",
+    "statusExceeded": "Limit exceeded",
+    "verdictActive": "Both revenue limits are met. Invoices may be issued VAT-exempt under German § 19 UStG.",
+    "verdictNear": "Caution: Over 80% of a threshold reached. Watch upcoming invoices day-exact.",
+    "verdictExceededPrior": "Prior year exceeded €25,000: Standard VAT taxation applies for the current year.",
+    "verdictExceededCurrent": "Current year threshold exceeded: Standard VAT applies immediately starting with the crossing transaction!",
+    "verdictInvoiceCrosses": "This invoice ({invoice}) crosses the {limit} limit. Standard VAT applies from this transaction onward.",
+    "modeLabel": "Business status",
+    "modeExisting": "Existing business (25k / 100k €)",
+    "modeStartup": "Founding year (max. 25k €)",
+    "priorYearLabel": "Prior year revenue (net, EUR)",
+    "priorLimitNote": "Prior year limit: €25,000.00",
+    "priorStartupNote": "No prior-year revenue in founding year",
+    "baseRevenueLabel": "Current year revenue so far (net, EUR)",
+    "ledgerSumLabel": "Booked invoices",
+    "currentTotalLabel": "Total current-year revenue",
+    "withInvoiceLabel": "With draft invoice",
+    "remainingLabel": "Remaining",
+    "overByLabel": "Exceeded by",
+    "limitPrior": "Prior year · €25,000",
+    "limitCurrent": "Current year · {limit}",
+    "createInvoiceCta": "Create invoice",
+    "loadSample": "Load sample",
+    "sampleLoaded": "Berlin sample data loaded.",
+    "ledgerTitle": "Revenue ledger (local)",
+    "ledgerEmpty": "No booked invoices yet. Use “Book to tracker” from an invoice.",
+    "clearLedger": "Clear log",
+    "ledgerCleared": "Revenue ledger cleared.",
+    "undo": "Undo",
+    "restored": "Restored.",
+    "entryDeleted": "Entry removed.",
+    "deleteEntry": "Remove",
+    "secSender": "1. Seller (Absender)",
+    "senderName": "Name / Business",
+    "senderStreet": "Street & house number",
+    "senderCity": "Postal code & city",
+    "senderTaxId": "Tax no. (Steuernummer) or VAT ID",
+    "secRecipient": "2. Recipient (Empfänger)",
+    "recipientName": "Name / Company",
+    "recipientStreet": "Street & house number",
+    "recipientCity": "Postal code & city",
+    "smallInvoiceHint": "Small-amount invoice (≤ €250 under § 33 UStDV): recipient details are optional by law, though recommended for B2B.",
+    "secMeta": "3. Invoice details",
+    "invNumber": "Invoice number",
+    "invDate": "Invoice date",
+    "invServiceDate": "Service / delivery date",
+    "invTerms": "Payment terms",
+    "invNoticePreset": "Mandatory §19 notice",
+    "noticeOpt1": "Standard: Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.",
+    "noticeOpt2": "Detailed: Als Kleinunternehmer im Sinne von § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet.",
+    "noticeOpt3": "Short: Kein Ausweis von Umsatzsteuer, da Kleinunternehmer gemäß § 19 UStG.",
+    "secItems": "4. Line items",
+    "itemDesc": "Description",
+    "itemQty": "Qty",
+    "itemUnit": "Unit",
+    "itemPrice": "Unit price (€)",
+    "addItem": "Add line item",
+    "removeItem": "Remove item",
+    "netSumLabel": "Total amount (0% VAT)",
+    "secSepa": "5. SEPA QR / GiroCode (optional)",
+    "sepaEnable": "Show SEPA QR code (GiroCode EPC069-12) on invoice",
+    "sepaHolder": "Account holder (blank = seller)",
+    "sepaIban": "IBAN",
+    "sepaBic": "BIC (optional in EEA)",
+    "sepaRef": "Payment reference (blank = invoice no.)",
+    "ibanValid": "Valid IBAN",
+    "ibanInvalid": "Invalid IBAN check digits",
+    "ibanIncomplete": "Enter IBAN to generate GiroCode",
+    "printPdf": "Print / PDF",
+    "printToast": "Print dialog opened (save as PDF).",
+    "bookInvoice": "Book to tracker",
+    "bookedToast": "Invoice {nr} ({amount}) booked.",
+    "bookZeroError": "Enter an invoice amount > €0 first.",
+    "copyNotice": "Copy §19 notice",
+    "noticeCopied": "§19 notice copied.",
+    "docInvoiceHeading": "RECHNUNG",
+    "docNumber": "Rechnungs-Nr.",
+    "docDate": "Rechnungsdatum",
+    "docServiceDate": "Leistungsdatum",
+    "docTaxId": "Steuernummer",
+    "docColDesc": "Leistung / Beschreibung",
+    "docColQty": "Menge",
+    "docColUnit": "Einzelpreis",
+    "docColTotal": "Gesamt",
+    "docTotal": "Rechnungsbetrag",
+    "docVatZero": "Umsatzsteuer (0 %)",
+    "docPayTerms": "Zahlungsbedingungen",
+    "docBankDetails": "Bankverbindung",
+    "docQrCaption": "GiroCode (EPC069-12) · Scan with banking app",
+    "docCrossWarning": "Warning: This invoice exceeds the §19 threshold ({limit}) and may require standard VAT.",
+    "disclaimer": "Disclaimer: For local calculation and invoice preparation only — not formal legal or tax advice. Basis: German § 19 & § 14 UStG (effective Jan 1, 2025 / 2026: €25,000 prior year, €100,000 current year or €25,000 in founding year; EPC069-12 v002).",
+    "guideTitle": "Quick Guide (Germany)",
+    "guideSection1": "<strong>§ 19 UStG Limits (2025 / 2026):</strong> Prior year net revenue up to <strong>€25,000</strong> and current year up to <strong>€100,000</strong>. In a <strong>founding year</strong>, a hard <strong>€25,000</strong> limit applies with no proration. The €100,000 ceiling is a real-time cutoff effective immediately on the crossing transaction.",
+    "guideSection2": "<strong>§ 14 UStG & E-Invoice:</strong> Include seller details, tax ID, sequential invoice number, service date, and the mandatory <strong>§19 notice</strong>. Kleinunternehmer remain exempt from issuing structured B2B e-invoices in 2025/2026 (paper/PDF remains valid, though B2B e-invoice reception applies).",
+    "guideSection3": "<strong>SEPA GiroCode (EPC069-12):</strong> Enter a valid IBAN to embed a scannable payment QR directly on your printable A4 invoice. Everything stays <strong>100% local in your browser</strong> with zero server uploads.",
+    "resetAll": "Reset all local data",
+    "resetConfirm": "Delete all locally saved seller, invoice, and revenue data?",
+    "resetDone": "All local data cleared.",
+    "fatalMessage": "An unexpected error occurred. Your data remains local.",
+    "fatalRecover": "Reset settings & reload",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "otherApps": "See other apps by TaiOne ↗",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
   }
 };
 
 function matchLanguage(tag) {
   if (!tag) return;
-  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
-  if (base === 'zh') {
-    if (parts.includes('hant')) return 'zh-TW';
-    if (parts.includes('hans')) return 'zh-CN';
-    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
-  }
+  const [base] = tag.toLowerCase().replaceAll('_', '-').split('-');
   if (Object.hasOwn(messages, base)) return base;
 }
 
@@ -715,73 +2496,1096 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
-const el = id => document.getElementById(id);
-const storageKey = 'de-kleinunternehmer.language';
-const language = el('language');
-const dialog = document.querySelector('dialog');
-const toast = el('toast');
-let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
-  clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
-  if (typeof toast.showPopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    try { toast.showPopover(); } catch {}
+(() => {
+  const PRIOR_LIMIT_CENTS = 2500000;          // 25.000,00 EUR (§ 19 Abs. 1 UStG, 2025+)
+  const CURRENT_LIMIT_EXISTING_CENTS = 10000000; // 100.000,00 EUR (§ 19 Abs. 1 UStG, 2025+)
+  const CURRENT_LIMIT_STARTUP_CENTS = 2500000;   // 25.000,00 EUR (Gründungsjahr, 2025+)
+  const SMALL_INVOICE_LIMIT_CENTS = 25000;    // 250,00 EUR (§ 33 UStDV Kleinbetragsrechnung)
+  const NEAR_RATIO = 0.8;
+
+  const STORAGE_KEY = 'de-kleinunternehmer.state.v1';
+  const LANG_KEY = 'de-kleinunternehmer.language';
+  const SCHEMA_VERSION = 1;
+
+  const NOTICE_TEXTS = [
+    'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.',
+    'Als Kleinunternehmer im Sinne von § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet.',
+    'Kein Ausweis von Umsatzsteuer, da Kleinunternehmer gemäß § 19 UStG.'
+  ];
+
+  const todayISO = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
+  function defaultState() {
+    const today = todayISO();
+    const year = today.slice(0, 4);
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      startup: false,
+      priorRevenueCents: 0,
+      baseRevenueCents: 0,
+      ledger: [],
+      sender: {
+        name: '',
+        street: '',
+        city: '',
+        taxId: ''
+      },
+      invoice: {
+        recipientName: '',
+        recipientStreet: '',
+        recipientCity: '',
+        number: `${year}-001`,
+        date: today,
+        serviceDate: today,
+        terms: '14 Tage netto',
+        noticeIndex: 0,
+        items: [{ desc: 'Beratung / Dienstleistung', qty: 1, unit: 'Pauschal', priceCents: 0 }]
+      },
+      sepa: {
+        enabled: true,
+        holder: '',
+        iban: '',
+        bic: '',
+        ref: ''
+      }
+    };
   }
-  toast.classList.add('show');
-  toastTimer = setTimeout(() => {
+
+  function parseEuroCents(raw) {
+    if (typeof raw === 'number') {
+      if (!Number.isFinite(raw) || raw < 0) return 0;
+      return Math.min(99999999999, Math.round(raw * 100));
+    }
+    const cleaned = String(raw ?? '').replace(/[€\s]/g, '').trim();
+    if (!cleaned) return 0;
+    const lastDot = cleaned.lastIndexOf('.');
+    const lastComma = cleaned.lastIndexOf(',');
+    let normalized = cleaned;
+    if (lastComma > lastDot) {
+      normalized = cleaned.replaceAll('.', '').replace(',', '.');
+    } else if (lastDot > lastComma) {
+      normalized = cleaned.replaceAll(',', '');
+    } else {
+      normalized = cleaned.replace(',', '.');
+    }
+    const val = Number.parseFloat(normalized);
+    if (!Number.isFinite(val) || val < 0) return 0;
+    return Math.min(99999999999, Math.round(val * 100));
+  }
+
+  function parseQty(raw) {
+    const cleaned = String(raw ?? '').trim().replace(',', '.');
+    const val = Number.parseFloat(cleaned);
+    if (!Number.isFinite(val) || val < 0) return 0;
+    return Math.min(100000, Math.round(val * 100) / 100);
+  }
+
+  function formatEuro(cents, lang = 'de') {
+    const num = (Math.round(cents) / 100);
+    try {
+      return new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-IE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(num) + ' €';
+    } catch {
+      return num.toFixed(2).replace('.', ',') + ' €';
+    }
+  }
+
+  function formatInputEuro(cents) {
+    if (!cents) return '';
+    return (cents / 100).toFixed(2).replace('.', ',');
+  }
+
+  function formatGermanDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso ?? '').trim());
+    if (!m) return String(iso ?? '');
+    return `${m[3]}.${m[2]}.${m[1]}`;
+  }
+
+  function normalizeIban(raw) {
+    return String(raw ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 34);
+  }
+
+  function formatIbanDisplay(iban) {
+    return normalizeIban(iban).replace(/(.{4})/g, '$1 ').trim();
+  }
+
+  function validateIban(raw) {
+    const iban = normalizeIban(raw);
+    if (!iban) return { status: 'empty', valid: false, iban: '' };
+    if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) {
+      return { status: 'invalid', valid: false, iban };
+    }
+    if (iban.startsWith('DE') && iban.length !== 22) {
+      return { status: 'invalid', valid: false, iban };
+    }
+    const rearranged = iban.slice(4) + iban.slice(0, 4);
+    let rem = 0;
+    for (let i = 0; i < rearranged.length; i++) {
+      const code = rearranged.charCodeAt(i);
+      if (code >= 48 && code <= 57) {
+        rem = (rem * 10 + (code - 48)) % 97;
+      } else {
+        const val = code - 55;
+        rem = (rem * 100 + val) % 97;
+      }
+    }
+    return { status: rem === 1 ? 'valid' : 'invalid', valid: rem === 1, iban };
+  }
+
+  function cleanSingleLine(str, maxLen) {
+    return String(str ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, maxLen);
+  }
+
+  function buildEpcPayload({ bic, holder, iban, totalCents, remittance }) {
+    const ibanCheck = validateIban(iban);
+    const cleanHolder = cleanSingleLine(holder, 70);
+    if (!ibanCheck.valid || !cleanHolder) return null;
+    const cleanBic = cleanSingleLine(bic, 11).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const amountLine = totalCents > 0 ? `EUR${(totalCents / 100).toFixed(2)}` : '';
+    const cleanRem = cleanSingleLine(remittance, 140);
+    // EPC069-12 v002: Line 10 (Structured Ref) is empty when Line 11 (Unstructured Remittance) is used.
+    return [
+      'BCD',
+      '002',
+      '1',
+      'SCT',
+      cleanBic,
+      cleanHolder,
+      ibanCheck.iban,
+      amountLine,
+      '',
+      '',
+      cleanRem
+    ].join('\n');
+  }
+
+  function calculateItemsTotalCents(items) {
+    if (!Array.isArray(items)) return 0;
+    return items.reduce((sum, item) => {
+      const qty = parseQty(item?.qty ?? 0);
+      const priceCents = Math.max(0, Math.round(Number(item?.priceCents) || 0));
+      return sum + Math.round(qty * priceCents);
+    }, 0);
+  }
+
+  function evaluateThresholds(state) {
+    const currentLimitCents = state.startup ? CURRENT_LIMIT_STARTUP_CENTS : CURRENT_LIMIT_EXISTING_CENTS;
+    const ledgerSumCents = state.ledger.reduce((sum, e) => sum + Math.max(0, Math.round(e.amountCents || 0)), 0);
+    const currentTotalCents = state.baseRevenueCents + ledgerSumCents;
+    const draftTotalCents = calculateItemsTotalCents(state.invoice.items);
+    const projectedTotalCents = currentTotalCents + draftTotalCents;
+
+    const priorExceeded = !state.startup && state.priorRevenueCents > PRIOR_LIMIT_CENTS;
+    const currentExceeded = currentTotalCents > currentLimitCents;
+    const draftCrosses = !priorExceeded && !currentExceeded && draftTotalCents > 0 && projectedTotalCents > currentLimitCents;
+    const priorNear = !state.startup && state.priorRevenueCents >= PRIOR_LIMIT_CENTS * NEAR_RATIO;
+    const currentNear = currentTotalCents >= currentLimitCents * NEAR_RATIO;
+
+    let status = 'active';
+    if (priorExceeded || currentExceeded || draftCrosses) status = 'exceeded';
+    else if (priorNear || currentNear) status = 'near';
+
+    return {
+      priorLimitCents: PRIOR_LIMIT_CENTS,
+      currentLimitCents,
+      ledgerSumCents,
+      currentTotalCents,
+      draftTotalCents,
+      projectedTotalCents,
+      priorExceeded,
+      currentExceeded,
+      draftCrosses,
+      status
+    };
+  }
+
+  function incrementInvoiceNumber(nr) {
+    const s = String(nr ?? '').trim();
+    const m = /^(.*?)(\d+)$/.exec(s);
+    if (!m) return s ? s + '-2' : `${todayISO().slice(0, 4)}-001`;
+    const next = String(Number(m[2]) + 1).padStart(m[2].length, '0');
+    return m[1] + next;
+  }
+
+  function sanitizeState(raw) {
+    const base = defaultState();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
+    base.startup = Boolean(raw.startup);
+    base.priorRevenueCents = Math.max(0, Math.round(Number(raw.priorRevenueCents) || 0));
+    base.baseRevenueCents = Math.max(0, Math.round(Number(raw.baseRevenueCents) || 0));
+    if (Array.isArray(raw.ledger)) {
+      base.ledger = raw.ledger
+        .filter(e => e && typeof e === 'object')
+        .slice(0, 200)
+        .map(e => ({
+          id: String(e.id || Math.random().toString(36).slice(2, 10)),
+          number: cleanSingleLine(e.number || '—', 40),
+          date: cleanSingleLine(e.date || todayISO(), 20),
+          recipient: cleanSingleLine(e.recipient || '', 80),
+          amountCents: Math.max(0, Math.round(Number(e.amountCents) || 0))
+        }));
+    }
+    if (raw.sender && typeof raw.sender === 'object') {
+      base.sender.name = String(raw.sender.name ?? '').slice(0, 120);
+      base.sender.street = String(raw.sender.street ?? '').slice(0, 120);
+      base.sender.city = String(raw.sender.city ?? '').slice(0, 120);
+      base.sender.taxId = String(raw.sender.taxId ?? '').slice(0, 60);
+    }
+    if (raw.invoice && typeof raw.invoice === 'object') {
+      base.invoice.recipientName = String(raw.invoice.recipientName ?? '').slice(0, 120);
+      base.invoice.recipientStreet = String(raw.invoice.recipientStreet ?? '').slice(0, 120);
+      base.invoice.recipientCity = String(raw.invoice.recipientCity ?? '').slice(0, 120);
+      base.invoice.number = String(raw.invoice.number ?? base.invoice.number).slice(0, 50);
+      base.invoice.date = String(raw.invoice.date ?? base.invoice.date).slice(0, 20);
+      base.invoice.serviceDate = String(raw.invoice.serviceDate ?? base.invoice.serviceDate).slice(0, 40);
+      base.invoice.terms = String(raw.invoice.terms ?? base.invoice.terms).slice(0, 80);
+      const idx = Number(raw.invoice.noticeIndex);
+      base.invoice.noticeIndex = Number.isInteger(idx) && idx >= 0 && idx < NOTICE_TEXTS.length ? idx : 0;
+      if (Array.isArray(raw.invoice.items) && raw.invoice.items.length) {
+        base.invoice.items = raw.invoice.items.slice(0, 30).map(it => ({
+          desc: String(it?.desc ?? '').slice(0, 160),
+          qty: parseQty(it?.qty ?? 1),
+          unit: String(it?.unit ?? 'Stk.').slice(0, 24),
+          priceCents: Math.max(0, Math.round(Number(it?.priceCents) || 0))
+        }));
+      }
+    }
+    if (raw.sepa && typeof raw.sepa === 'object') {
+      base.sepa.enabled = Boolean(raw.sepa.enabled);
+      base.sepa.holder = String(raw.sepa.holder ?? '').slice(0, 70);
+      base.sepa.iban = normalizeIban(raw.sepa.iban);
+      base.sepa.bic = cleanSingleLine(raw.sepa.bic, 11).toUpperCase();
+      base.sepa.ref = String(raw.sepa.ref ?? '').slice(0, 140);
+    }
+    return base;
+  }
+
+  // Expose pure domain helpers for automated tests (state-test.mjs / Node)
+  const core = {
+    PRIOR_LIMIT_CENTS,
+    CURRENT_LIMIT_EXISTING_CENTS,
+    CURRENT_LIMIT_STARTUP_CENTS,
+    NOTICE_TEXTS,
+    defaultState,
+    sanitizeState,
+    parseEuroCents,
+    parseQty,
+    formatEuro,
+    validateIban,
+    buildEpcPayload,
+    calculateItemsTotalCents,
+    evaluateThresholds,
+    incrementInvoiceNumber
+  };
+
+  if (typeof module !== 'undefined' && typeof document === 'undefined') {
+    module.exports = core;
+    return;
+  }
+  if (typeof window !== 'undefined') {
+    window.__deKlein = core;
+  }
+
+  // Browser UI Controller
+  const el = id => document.getElementById(id);
+
+  // Global error escape hatch
+  const fatalBanner = el('fatalBanner');
+  function showFatal() {
+    if (fatalBanner) fatalBanner.hidden = false;
+  }
+  window.addEventListener('error', showFatal);
+  window.addEventListener('unhandledrejection', showFatal);
+  el('fatalRecoverBtn')?.addEventListener('click', () => {
+    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(LANG_KEY); } catch {}
+    state = defaultState();
+    choice = undefined;
+    syncFormInputs();
+    translate();
+    if (fatalBanner) fatalBanner.hidden = true;
+  });
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      return sanitizeState(JSON.parse(raw));
+    } catch {
+      return defaultState();
+    }
+  }
+
+  function saveState(st) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+    } catch { /* ignore private mode / quota errors */ }
+  }
+
+  let state = loadState();
+  let activeTab = 'thresholds';
+  let toastTimer = 0;
+  let undoCallback = null;
+
+  const toast = el('toast');
+  const toastText = el('toastText');
+  const toastUndo = el('toastUndo');
+
+  function showToast(message, options = {}) {
+    if (!toast || !toastText) return;
+    const durationMs = options.durationMs ?? (options.onUndo ? 4500 : 1800);
+    clearTimeout(toastTimer);
+    undoCallback = typeof options.onUndo === 'function' ? options.onUndo : null;
+    toastText.textContent = String(message ?? '');
+    if (toastUndo) toastUndo.hidden = !undoCallback;
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      undoCallback = null;
+      if (toastUndo) toastUndo.hidden = true;
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+    }, durationMs);
+  }
+
+  toastUndo?.addEventListener('click', () => {
+    if (!undoCallback) return;
+    const fn = undoCallback;
+    undoCallback = null;
+    clearTimeout(toastTimer);
     toast.classList.remove('show');
+    if (toastUndo) toastUndo.hidden = true;
     if (typeof toast.hidePopover === 'function') {
       try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     }
-  }, durationMs);
-}
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+    fn();
+  });
 
-function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
-  const fb = el('feedback');
-  if (fb) {
-    const ver = typeof RELEASE === 'string' ? RELEASE : '';
-    const params = new URLSearchParams({ app: 'de-kleinunternehmer', v: ver, lang: code });
-    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  // Language setup
+  const language = el('language');
+  const dialog = document.querySelector('dialog');
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+  el('version').textContent = RELEASE + ' · Beta';
+  const activeVersionEl = el('activeVersion');
+  if (activeVersionEl) activeVersionEl.textContent = RELEASE + ' · Beta';
+
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+  function currentLang() {
+    return choice || detectLanguage(navigator.languages, navigator.language);
   }
-}
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+
+  function t() {
+    return messages[currentLang()] || messages.en;
   }
+
+  function translate() {
+    const code = currentLang();
+    const dict = messages[code] || messages.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir = 'ltr';
+    language.options[0].textContent = dict.auto;
+    language.value = choice || 'auto';
+    el('language').setAttribute('aria-label', dict.language);
+    el('help').setAttribute('aria-label', dict.help);
+    el('close').setAttribute('aria-label', dict.close);
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (Object.hasOwn(dict, key)) node.textContent = dict[key];
+    }
+    for (const node of document.querySelectorAll('[data-text-html]')) {
+      const key = node.dataset.textHtml;
+      if (Object.hasOwn(dict, key)) node.textContent = '';
+      if (Object.hasOwn(dict, key)) {
+        const parsed = new DOMParser().parseFromString(dict[key], 'text/html');
+        node.replaceChildren(...parsed.body.childNodes);
+      }
+    }
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'de-kleinunternehmer', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    render();
+  }
+
+  language.addEventListener('change', () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem(LANG_KEY, choice);
+      else localStorage.removeItem(LANG_KEY);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  });
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+  el('help').addEventListener('click', () => dialog.showModal());
+  document.addEventListener('keydown', e => {
+    if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const tag = document.activeElement?.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !dialog.open) {
+        e.preventDefault();
+        dialog.showModal();
+      }
+    }
+  });
+
+  // Safe update guard for site.js
+  window.isSafeToReload = () => {
+    const tag = document.activeElement?.tagName;
+    return tag !== 'INPUT' && tag !== 'TEXTAREA';
+  };
+
+  // Share tool button inside ? (R053 privacy-safe: never includes invoice/IBAN data)
+  el('shareBtn')?.addEventListener('click', async () => {
+    const dict = t();
+    const shareUrl = 'https://peterkuo.github.io/de-kleinunternehmer/';
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: dict.appTitle, text: dict.shareSummary, url: shareUrl });
+        showToast(dict.shareDone);
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(`${dict.shareSummary}\n${shareUrl}`);
+      showToast(dict.shareCopied);
+    } catch {
+      showToast(dict.shareFailed);
+    }
+  });
+
+  // Mobile Tab Navigation
+  const tabs = [
+    { id: 'tabThresholds', panel: 'panelThresholds', key: 'thresholds' },
+    { id: 'tabInvoice', panel: 'panelInvoice', key: 'invoice' },
+    { id: 'tabPreview', panel: 'panelPreview', key: 'preview' }
+  ];
+
+  function setTab(key) {
+    activeTab = key;
+    for (const item of tabs) {
+      const selected = item.key === key;
+      el(item.id)?.setAttribute('aria-selected', selected ? 'true' : 'false');
+      el(item.panel)?.classList.toggle('is-active', selected);
+    }
+  }
+  for (const item of tabs) {
+    el(item.id)?.addEventListener('click', () => setTab(item.key));
+  }
+
+  // Mode toggle
+  el('modeExisting').addEventListener('click', () => {
+    state.startup = false;
+    saveState(state);
+    render();
+  });
+  el('modeStartup').addEventListener('click', () => {
+    state.startup = true;
+    saveState(state);
+    render();
+  });
+
+  // Threshold numeric inputs
+  function wireCurrencyInput(id, getter, setter) {
+    const input = el(id);
+    input.value = formatInputEuro(getter());
+    input.addEventListener('input', () => {
+      setter(parseEuroCents(input.value));
+      saveState(state);
+      renderComputed();
+    });
+    input.addEventListener('blur', () => {
+      input.value = formatInputEuro(getter());
+    });
+  }
+
+  wireCurrencyInput('priorRevenue', () => state.priorRevenueCents, v => { state.priorRevenueCents = v; });
+  wireCurrencyInput('baseRevenue', () => state.baseRevenueCents, v => { state.baseRevenueCents = v; });
+
+  // Create invoice CTA
+  el('createInvoiceCta').addEventListener('click', () => {
+    if (window.matchMedia('(max-width: 959px)').matches) {
+      setTab('invoice');
+    } else {
+      el('panelInvoice').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    el('senderName')?.focus({ preventScroll: true });
+  });
+
+  // Load sample data
+  el('loadSampleBtn').addEventListener('click', () => {
+    const today = todayISO();
+    const year = today.slice(0, 4);
+    state = sanitizeState({
+      schemaVersion: SCHEMA_VERSION,
+      startup: false,
+      priorRevenueCents: 1840000,
+      baseRevenueCents: 3120000,
+      ledger: [
+        { id: 'smp1', number: `${year}-007`, date: `${year}-02-14`, recipient: 'Studio Nord GmbH', amountCents: 480000 },
+        { id: 'smp2', number: `${year}-008`, date: `${year}-03-03`, recipient: 'Kulturwerk e.V.', amountCents: 650000 }
+      ],
+      sender: {
+        name: 'Lena Weber · Grafik & Webdesign',
+        street: 'Kastanienallee 42',
+        city: '10119 Berlin',
+        taxId: '14/582/03917'
+      },
+      invoice: {
+        recipientName: 'Muster Agentur GmbH',
+        recipientStreet: 'Friedrichstraße 110',
+        recipientCity: '10117 Berlin',
+        number: `${year}-009`,
+        date: today,
+        serviceDate: today,
+        terms: '14 Tage netto',
+        noticeIndex: 0,
+        items: [
+          { desc: 'Konzeption & UI-Design (Workshop-Website)', qty: 1, unit: 'Pauschal', priceCents: 145000 },
+          { desc: 'Responsive Umsetzung & Barrierefreiheits-Check', qty: 6, unit: 'Std.', priceCents: 9500 }
+        ]
+      },
+      sepa: {
+        enabled: true,
+        holder: 'Lena Weber',
+        iban: 'DE89370400440532013000',
+        bic: 'COBADEFFXXX',
+        ref: ''
+      }
+    });
+    saveState(state);
+    syncFormInputs();
+    render();
+    showToast(t().sampleLoaded);
+  });
+
+  // Clear ledger with Undo (R099)
+  el('clearLedgerBtn').addEventListener('click', () => {
+    if (!state.ledger.length) return;
+    const prev = state.ledger.slice();
+    state.ledger = [];
+    saveState(state);
+    render();
+    showToast(t().ledgerCleared, {
+      onUndo: () => {
+        state.ledger = prev;
+        saveState(state);
+        render();
+        showToast(t().restored);
+      }
+    });
+  });
+
+  // Reset all data
+  el('resetAllBtn').addEventListener('click', () => {
+    const prev = sanitizeState(state);
+    state = defaultState();
+    saveState(state);
+    syncFormInputs();
+    render();
+    showToast(t().resetDone, {
+      onUndo: () => {
+        state = prev;
+        saveState(state);
+        syncFormInputs();
+        render();
+        showToast(t().restored);
+      }
+    });
+  });
+
+  // Invoice form fields
+  const fieldBindings = [
+    ['senderName', () => state.sender.name, v => { state.sender.name = v; }],
+    ['senderStreet', () => state.sender.street, v => { state.sender.street = v; }],
+    ['senderCity', () => state.sender.city, v => { state.sender.city = v; }],
+    ['senderTaxId', () => state.sender.taxId, v => { state.sender.taxId = v; }],
+    ['recipientName', () => state.invoice.recipientName, v => { state.invoice.recipientName = v; }],
+    ['recipientStreet', () => state.invoice.recipientStreet, v => { state.invoice.recipientStreet = v; }],
+    ['recipientCity', () => state.invoice.recipientCity, v => { state.invoice.recipientCity = v; }],
+    ['invNumber', () => state.invoice.number, v => { state.invoice.number = v; }],
+    ['invDate', () => state.invoice.date, v => { state.invoice.date = v; }],
+    ['invServiceDate', () => state.invoice.serviceDate, v => { state.invoice.serviceDate = v; }],
+    ['invTerms', () => state.invoice.terms, v => { state.invoice.terms = v; }],
+    ['sepaHolder', () => state.sepa.holder, v => { state.sepa.holder = v; }],
+    ['sepaIban', () => state.sepa.iban, v => { state.sepa.iban = normalizeIban(v); }],
+    ['sepaBic', () => state.sepa.bic, v => { state.sepa.bic = cleanSingleLine(v, 11).toUpperCase(); }],
+    ['sepaRef', () => state.sepa.ref, v => { state.sepa.ref = v; }]
+  ];
+
+  for (const [id, getter, setter] of fieldBindings) {
+    const input = el(id);
+    if (!input) continue;
+    input.addEventListener('input', () => {
+      setter(input.value);
+      saveState(state);
+      renderComputed();
+    });
+  }
+
+  el('invNoticePreset').addEventListener('change', e => {
+    const idx = Number(e.target.value);
+    state.invoice.noticeIndex = Number.isInteger(idx) && idx >= 0 && idx < NOTICE_TEXTS.length ? idx : 0;
+    saveState(state);
+    renderComputed();
+  });
+
+  el('sepaEnabled').addEventListener('change', e => {
+    state.sepa.enabled = Boolean(e.target.checked);
+    saveState(state);
+    renderComputed();
+  });
+
+  el('addItemBtn').addEventListener('click', () => {
+    if (state.invoice.items.length >= 30) return;
+    state.invoice.items.push({ desc: '', qty: 1, unit: 'Std.', priceCents: 0 });
+    saveState(state);
+    renderItemsEditor();
+    renderComputed();
+  });
+
+  // Preview actions
+  el('printBtn').addEventListener('click', () => {
+    showToast(t().printToast);
+    if (typeof window.print === 'function') {
+      try { window.print(); } catch {}
+    }
+  });
+
+  el('bookBtn').addEventListener('click', () => {
+    const dict = t();
+    const amountCents = calculateItemsTotalCents(state.invoice.items);
+    if (amountCents <= 0) {
+      showToast(dict.bookZeroError);
+      return;
+    }
+    const prevLedger = state.ledger.slice();
+    const prevNumber = state.invoice.number;
+    const entry = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      number: cleanSingleLine(state.invoice.number || '—', 40),
+      date: state.invoice.date || todayISO(),
+      recipient: cleanSingleLine(state.invoice.recipientName || '—', 80),
+      amountCents
+    };
+    state.ledger.unshift(entry);
+    state.invoice.number = incrementInvoiceNumber(state.invoice.number);
+    saveState(state);
+    syncFormInputs();
+    render();
+    showToast(
+      dict.bookedToast.replace('{nr}', entry.number).replace('{amount}', formatEuro(amountCents, currentLang())),
+      {
+        onUndo: () => {
+          state.ledger = prevLedger;
+          state.invoice.number = prevNumber;
+          saveState(state);
+          syncFormInputs();
+          render();
+          showToast(t().restored);
+        }
+      }
+    );
+  });
+
+  el('copyNoticeBtn').addEventListener('click', async () => {
+    const notice = NOTICE_TEXTS[state.invoice.noticeIndex] || NOTICE_TEXTS[0];
+    try {
+      await navigator.clipboard.writeText(notice);
+      showToast(t().noticeCopied);
+    } catch {
+      showToast(t().shareFailed);
+    }
+  });
+
+  function syncFormInputs() {
+    el('priorRevenue').value = formatInputEuro(state.priorRevenueCents);
+    el('baseRevenue').value = formatInputEuro(state.baseRevenueCents);
+    for (const [id, getter] of fieldBindings) {
+      const node = el(id);
+      if (node) node.value = id === 'sepaIban' ? formatIbanDisplay(getter()) : getter();
+    }
+    el('invNoticePreset').value = String(state.invoice.noticeIndex);
+    el('sepaEnabled').checked = state.sepa.enabled;
+  }
+
+  function renderItemsEditor() {
+    const container = el('itemsList');
+    const dict = t();
+    container.replaceChildren();
+    state.invoice.items.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'item-row';
+
+      const descField = document.createElement('label');
+      descField.className = 'field';
+      const descLbl = document.createElement('span');
+      descLbl.textContent = dict.itemDesc;
+      const descIn = document.createElement('input');
+      descIn.type = 'text';
+      descIn.value = item.desc;
+      descIn.addEventListener('input', () => {
+        item.desc = descIn.value.slice(0, 160);
+        saveState(state);
+        renderPreview();
+      });
+      descField.append(descLbl, descIn);
+
+      const sub = document.createElement('div');
+      sub.className = 'item-sub';
+
+      const qtyField = document.createElement('label');
+      qtyField.className = 'field';
+      const qtyLbl = document.createElement('span');
+      qtyLbl.textContent = dict.itemQty;
+      const qtyIn = document.createElement('input');
+      qtyIn.type = 'text';
+      qtyIn.inputMode = 'decimal';
+      qtyIn.dir = 'ltr';
+      qtyIn.value = String(item.qty).replace('.', ',');
+      qtyIn.addEventListener('input', () => {
+        item.qty = parseQty(qtyIn.value);
+        saveState(state);
+        renderComputed();
+      });
+      qtyField.append(qtyLbl, qtyIn);
+
+      const unitField = document.createElement('label');
+      unitField.className = 'field';
+      const unitLbl = document.createElement('span');
+      unitLbl.textContent = dict.itemUnit;
+      const unitIn = document.createElement('input');
+      unitIn.type = 'text';
+      unitIn.value = item.unit;
+      unitIn.addEventListener('input', () => {
+        item.unit = unitIn.value.slice(0, 24);
+        saveState(state);
+        renderPreview();
+      });
+      unitField.append(unitLbl, unitIn);
+
+      const priceField = document.createElement('label');
+      priceField.className = 'field';
+      const priceLbl = document.createElement('span');
+      priceLbl.textContent = dict.itemPrice;
+      const priceIn = document.createElement('input');
+      priceIn.type = 'text';
+      priceIn.inputMode = 'decimal';
+      priceIn.dir = 'ltr';
+      priceIn.value = formatInputEuro(item.priceCents);
+      priceIn.addEventListener('input', () => {
+        item.priceCents = parseEuroCents(priceIn.value);
+        saveState(state);
+        renderComputed();
+      });
+      priceIn.addEventListener('blur', () => {
+        priceIn.value = formatInputEuro(item.priceCents);
+      });
+      priceField.append(priceLbl, priceIn);
+
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'item-remove';
+      rmBtn.textContent = '×';
+      rmBtn.setAttribute('aria-label', dict.removeItem);
+      rmBtn.disabled = state.invoice.items.length <= 1;
+      rmBtn.addEventListener('click', () => {
+        if (state.invoice.items.length <= 1) return;
+        state.invoice.items.splice(idx, 1);
+        saveState(state);
+        renderItemsEditor();
+        renderComputed();
+      });
+
+      sub.append(qtyField, unitField, priceField, rmBtn);
+      row.append(descField, sub);
+      container.append(row);
+    });
+  }
+
+  function renderQrSvg(payload) {
+    if (!payload || typeof QrEncode !== 'function') return null;
+    try {
+      const matrix = QrEncode(payload, 'raw', { ecc: 'medium', border: 4 });
+      const size = matrix.length;
+      const parts = [];
+      for (let y = 0; y < size; y++) {
+        const row = matrix[y];
+        for (let x = 0; x < size; x++) {
+          if (row[x]) parts.push(`M${x},${y}h1v1h-1z`);
+        }
+      }
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', 'SEPA GiroCode QR');
+      const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bg.setAttribute('width', String(size));
+      bg.setAttribute('height', String(size));
+      bg.setAttribute('fill', '#ffffff');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', parts.join(''));
+      path.setAttribute('fill', '#111111');
+      svg.append(bg, path);
+      return svg;
+    } catch {
+      return null;
+    }
+  }
+
+  function renderLedger() {
+    const dict = t();
+    const lang = currentLang();
+    const list = el('ledgerList');
+    const empty = el('ledgerEmpty');
+    const clearBtn = el('clearLedgerBtn');
+    clearBtn.disabled = state.ledger.length === 0;
+    empty.hidden = state.ledger.length > 0;
+    list.replaceChildren();
+    for (const entry of state.ledger) {
+      const li = document.createElement('li');
+      li.className = 'ledger-item';
+      const meta = document.createElement('div');
+      meta.className = 'ledger-meta';
+      const title = document.createElement('strong');
+      title.textContent = entry.number + (entry.recipient ? ` · ${entry.recipient}` : '');
+      const sub = document.createElement('small');
+      sub.textContent = formatGermanDate(entry.date);
+      meta.append(title, sub);
+
+      const right = document.createElement('div');
+      right.className = 'ledger-right';
+      const amt = document.createElement('span');
+      amt.className = 'tabular';
+      amt.dir = 'ltr';
+      amt.textContent = formatEuro(entry.amountCents, lang);
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'ledger-del';
+      del.textContent = '×';
+      del.setAttribute('aria-label', dict.deleteEntry);
+      del.addEventListener('click', () => {
+        const snapshot = state.ledger.slice();
+        state.ledger = state.ledger.filter(x => x.id !== entry.id);
+        saveState(state);
+        render();
+        showToast(dict.entryDeleted, {
+          onUndo: () => {
+            state.ledger = snapshot;
+            saveState(state);
+            render();
+            showToast(t().restored);
+          }
+        });
+      });
+      right.append(amt, del);
+      li.append(meta, right);
+      list.append(li);
+    }
+  }
+
+  function renderPreview(evalResult) {
+    const dict = t();
+    const lang = currentLang();
+    const ev = evalResult || evaluateThresholds(state);
+    const s = state.sender;
+    const inv = state.invoice;
+
+    el('docSenderName').textContent = s.name || 'Max Mustermann · Freiberufler';
+    el('docSenderAddr').textContent = [s.street, s.city].filter(Boolean).join('\n') || 'Musterstraße 1\n10115 Berlin';
+    el('docReturnLine').textContent = [s.name, s.street, s.city].filter(Boolean).join(' · ');
+
+    el('docRecipientName').textContent = inv.recipientName || 'Kunde / Empfänger';
+    el('docRecipientAddr').textContent = [inv.recipientStreet, inv.recipientCity].filter(Boolean).join('\n');
+
+    el('docInvNumber').textContent = inv.number || '—';
+    el('docInvDate').textContent = formatGermanDate(inv.date);
+    el('docServiceDate').textContent = formatGermanDate(inv.serviceDate) || formatGermanDate(inv.date);
+
+    const taxRow = el('docTaxRow');
+    taxRow.hidden = !s.taxId.trim();
+    el('docTaxId').textContent = s.taxId.trim();
+
+    const tbody = el('docItemsBody');
+    tbody.replaceChildren();
+    for (const item of inv.items) {
+      const tr = document.createElement('tr');
+      const tdDesc = document.createElement('td');
+      tdDesc.textContent = item.desc || '—';
+      const tdQty = document.createElement('td');
+      tdQty.className = 'num';
+      tdQty.textContent = `${String(item.qty).replace('.', ',')} ${item.unit}`.trim();
+      const tdUnit = document.createElement('td');
+      tdUnit.className = 'num';
+      tdUnit.textContent = formatEuro(item.priceCents, lang);
+      const tdTotal = document.createElement('td');
+      tdTotal.className = 'num';
+      tdTotal.textContent = formatEuro(Math.round(item.qty * item.priceCents), lang);
+      tr.append(tdDesc, tdQty, tdUnit, tdTotal);
+      tbody.append(tr);
+    }
+
+    const totalFormatted = formatEuro(ev.draftTotalCents, lang);
+    el('formTotal').textContent = totalFormatted;
+    el('docTotal').textContent = totalFormatted;
+    el('smallInvoiceHint').hidden = !(ev.draftTotalCents > 0 && ev.draftTotalCents <= SMALL_INVOICE_LIMIT_CENTS);
+
+    el('docNotice').textContent = NOTICE_TEXTS[inv.noticeIndex] || NOTICE_TEXTS[0];
+
+    const warnEl = el('docCrossWarning');
+    if (ev.priorExceeded || ev.currentExceeded || ev.draftCrosses) {
+      warnEl.hidden = false;
+      warnEl.textContent = dict.docCrossWarning.replace('{limit}', formatEuro(ev.currentLimitCents, lang));
+    } else {
+      warnEl.hidden = true;
+    }
+
+    const termsWrap = el('docPayTermsWrap');
+    termsWrap.hidden = !inv.terms.trim();
+    el('docPayTerms').textContent = inv.terms.trim();
+
+    const sepaFields = el('sepaFields');
+    sepaFields.hidden = !state.sepa.enabled;
+    const ibanCheck = validateIban(state.sepa.iban);
+    const ibanStatus = el('ibanStatus');
+    if (ibanCheck.status === 'empty') {
+      ibanStatus.textContent = dict.ibanIncomplete;
+      ibanStatus.className = 'iban-status';
+    } else if (ibanCheck.valid) {
+      ibanStatus.textContent = dict.ibanValid;
+      ibanStatus.className = 'iban-status is-valid';
+    } else {
+      ibanStatus.textContent = dict.ibanInvalid;
+      ibanStatus.className = 'iban-status is-invalid';
+    }
+
+    const holder = state.sepa.holder.trim() || s.name.trim();
+    const bankWrap = el('docBankWrap');
+    const qrWrap = el('docQrWrap');
+    const qrBox = el('docQrBox');
+
+    if (state.sepa.enabled && ibanCheck.valid) {
+      bankWrap.hidden = false;
+      const parts = [holder, `IBAN ${formatIbanDisplay(ibanCheck.iban)}`];
+      if (state.sepa.bic.trim()) parts.push(`BIC ${state.sepa.bic.trim()}`);
+      el('docBankInfo').textContent = parts.filter(Boolean).join(' · ');
+
+      const payload = buildEpcPayload({
+        bic: state.sepa.bic,
+        holder: holder || 'Zahlungsempfänger',
+        iban: ibanCheck.iban,
+        totalCents: ev.draftTotalCents,
+        remittance: state.sepa.ref.trim() || `Rechnung ${inv.number || ''}`.trim()
+      });
+      const svg = renderQrSvg(payload);
+      if (svg) {
+        qrBox.replaceChildren(svg);
+        qrWrap.hidden = false;
+      } else {
+        qrBox.replaceChildren();
+        qrWrap.hidden = true;
+      }
+    } else {
+      bankWrap.hidden = true;
+      qrBox.replaceChildren();
+      qrWrap.hidden = true;
+    }
+  }
+
+  function renderComputed() {
+    const dict = t();
+    const lang = currentLang();
+    const ev = evaluateThresholds(state);
+
+    el('modeExisting').classList.toggle('is-selected', !state.startup);
+    el('modeStartup').classList.toggle('is-selected', state.startup);
+    el('priorMeterRow').hidden = state.startup;
+
+    const badge = el('statusBadge');
+    badge.className = 'status-badge is-' + ev.status;
+    badge.textContent = ev.status === 'active'
+      ? dict.statusActive
+      : ev.status === 'near'
+        ? dict.statusNear
+        : dict.statusExceeded;
+
+    const verdict = el('statusVerdict');
+    if (ev.priorExceeded) verdict.textContent = dict.verdictExceededPrior;
+    else if (ev.currentExceeded) verdict.textContent = dict.verdictExceededCurrent;
+    else if (ev.draftCrosses) {
+      verdict.textContent = dict.verdictInvoiceCrosses
+        .replace('{invoice}', formatEuro(ev.draftTotalCents, lang))
+        .replace('{limit}', formatEuro(ev.currentLimitCents, lang));
+    } else if (ev.status === 'near') verdict.textContent = dict.verdictNear;
+    else verdict.textContent = dict.verdictActive;
+
+    // Prior year bar
+    const priorPct = Math.min(100, (state.priorRevenueCents / ev.priorLimitCents) * 100);
+    el('priorMeta').textContent = `${formatEuro(state.priorRevenueCents, lang)} / ${formatEuro(ev.priorLimitCents, lang)}`;
+    const priorDiff = ev.priorLimitCents - state.priorRevenueCents;
+    const priorHr = el('priorHeadroom');
+    priorHr.textContent = priorDiff >= 0
+      ? `${dict.remainingLabel}: ${formatEuro(priorDiff, lang)}`
+      : `${dict.overByLabel}: ${formatEuro(-priorDiff, lang)}`;
+    priorHr.classList.toggle('is-over', priorDiff < 0);
+    const priorBar = el('priorBar');
+    priorBar.style.width = `${priorPct.toFixed(1)}%`;
+    priorBar.className = 'bar-fill' + (priorDiff < 0 ? ' is-exceeded' : priorPct >= 80 ? ' is-near' : '');
+
+    // Current year bar
+    const curPct = Math.min(100, (ev.currentTotalCents / ev.currentLimitCents) * 100);
+    const draftPct = Math.min(Math.max(0, 100 - curPct), (ev.draftTotalCents / ev.currentLimitCents) * 100);
+    el('currentMeta').textContent = `${formatEuro(ev.currentTotalCents, lang)} / ${formatEuro(ev.currentLimitCents, lang)}`;
+    const curDiff = ev.currentLimitCents - ev.currentTotalCents;
+    const curHr = el('currentHeadroom');
+    curHr.textContent = curDiff >= 0
+      ? `${dict.remainingLabel}: ${formatEuro(curDiff, lang)}`
+      : `${dict.overByLabel}: ${formatEuro(-curDiff, lang)}`;
+    curHr.classList.toggle('is-over', curDiff < 0);
+
+    const curBar = el('currentBar');
+    curBar.style.width = `${curPct.toFixed(1)}%`;
+    curBar.className = 'bar-fill' + (curDiff < 0 ? ' is-exceeded' : curPct >= 80 ? ' is-near' : '');
+    el('draftBar').style.width = `${draftPct.toFixed(1)}%`;
+
+    el('ledgerSumValue').textContent = formatEuro(ev.ledgerSumCents, lang);
+    el('projectedValue').textContent = formatEuro(ev.projectedTotalCents, lang);
+
+    renderPreview(ev);
+  }
+
+  function render() {
+    renderLedger();
+    renderItemsEditor();
+    renderComputed();
+  }
+
+  syncFormInputs();
   translate();
-};
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-translate();
-
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+})();
 </script>
 </body>
 </html>
