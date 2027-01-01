@@ -54,3 +54,22 @@ node tools/preview.mjs
 
 - 實機待測：iPhone Safari / Android Chrome 主畫面安裝與手機銀行 App 實掃 GiroCode QR、實機列印 PDF 版面、外部網路開啟 `https://peterkuo.github.io/de-kleinunternehmer/` 實機確認。
 - 轉正前須補：依 `PERSONA-QA.md` 執行 5 角色黑盒假人驗貨並決定是否維持 `(A)` 類豁免或補齊全 18 語系 UI。
+
+## v002 本機候選
+
+phase6 wave2 DE-KLEINUNTERNEHMER-P1-001 僅上年超限卻警告本張發票超過十萬 local_candidate、DE-KLEINUNTERNEHMER-P1-002 負值清空後直接判合格 local_candidate。Chrome 與離線版原例、邊界及恢復紀錄見 _codex-review/lifecycle-20261229/phase6/wave2/T4/de-kleinunternehmer.json。未提交、發布或獨立驗收。
+
+## 本機交接
+
+phase9 T4 v002 本機靜態增量。0 錯誤、15 警告 → 0 錯誤、2 警告。LAW_META、複核期限缺完整適用起訖、原始複核日及官方依據，兩項保留待查。 Chrome 桌機與手機尺寸、網頁與離線證據見 _codex-review/lifecycle-20261229/phase9/T4/de-kleinunternehmer.json。未提交、發布或獨立驗收。
+
+
+## 本機封存相容補驗 v002（未提交、未發布）
+只在檢查 v001 時辨認原目錄連結，封存內容保留舊標記。現版需唯一 moreApps。證據見工作區 _codex-review/lifecycle-20261229/phase9/cross-archive/de-kleinunternehmer/evidence.json。
+
+
+## v002 `calculator-kit v1.2` (`v1.1.0-shell`) 升級與法規補齊（2027-01-01）
+
+- 依 `docs/LAW-SPEC.md` 補齊 § 19 UStG（JStG 2024，2025-01-01 至 2026-12-31：前年 €25,000、當年 €100,000、創業首年 €25,000）不符資格或跨限即時轉課 19% / 7% 標準增值稅（§ 12 UStG）與 § 33 UStDV €250 小額發票檢核。
+- 全面升級至鎖定外殼 `calculator-kit v1.2`（`v1.1.0-shell` + `shell.lock.json`），單一真相 `tools/calculator-kit/descriptor.json` 編譯 `calc.js` + `calc-descriptor.js`，並補齊 34 組獨立手算 Oracle（`tools/oracles/compact.json` → `index.json` + `r230-probes.json`）。
+- 測試規格檔：`tools/test-profile.json`（`v002`, `confirmed`）。

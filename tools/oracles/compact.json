@@ -1,0 +1,145 @@
+{
+  "appId": "de-kleinunternehmer",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "businessStatus": "existing",
+    "priorYearNetTurnoverEur": "20000.00",
+    "currentYearNetTurnoverEur": "50000.00",
+    "invoiceNetEur": "1000.00",
+    "standardVatRatePct": "19"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "25,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "100000000",
+      "extra": [
+        ["0", 0],
+        ["1000", 100000],
+        ["25000.00", 2500000],
+        ["100000.00", 10000000],
+        ["-1.00", null],
+        ["1000.123", null]
+      ],
+      "basis": "DE-EUR-USTG19: Strict non-negative EUR parser (0.00..1000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "businessStatusField": {
+        "field": "businessStatus",
+        "outputId": "currentLimitEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["founding_year", 2500000],
+        "cases": [["", null], ["startup", null], ["1", null]],
+        "basis": "Business status enum (existing / founding_year)"
+      },
+      "priorYearNetTurnoverEurField": {
+        "field": "priorYearNetTurnoverEur",
+        "outputId": "kleinunternehmerEligible",
+        "evaluationDate": "2026-06-01",
+        "valid": ["25001.00", false],
+        "cases": [["", null], ["-1.00", null], ["1000000.01", null], ["25,000.00", null], ["25000.123", null]],
+        "basis": "Prior calendar year net turnover in EUR (0.00..1000000.00, ungrouped, <=2dp)"
+      },
+      "currentYearNetTurnoverEurField": {
+        "field": "currentYearNetTurnoverEur",
+        "outputId": "kleinunternehmerEligible",
+        "evaluationDate": "2026-06-01",
+        "valid": ["100001.00", false],
+        "cases": [["", null], ["-1.00", null], ["1000000.01", null], ["100,000.00", null], ["50000.123", null]],
+        "basis": "Current calendar year cumulative net turnover in EUR (0.00..1000000.00, ungrouped, <=2dp)"
+      },
+      "invoiceNetEurField": {
+        "field": "invoiceNetEur",
+        "outputId": "invoiceGrossEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["2500.00", 250000],
+        "cases": [["", null], ["-1.00", null], ["1000000.01", null], ["1,000.00", null], ["1000.123", null]],
+        "basis": "Draft invoice net amount in EUR (0.00..1000000.00, ungrouped, <=2dp)"
+      },
+      "standardVatRatePctField": {
+        "field": "standardVatRatePct",
+        "outputId": "appliedVatRateBps",
+        "evaluationDate": "2026-06-01",
+        "valid": ["7", 0],
+        "cases": [["", null], ["0", null], ["16", null], ["19%", null]],
+        "basis": "Standard VAT rate fallback enum (19 / 7)"
+      }
+    },
+    "boundaries": {
+      "priorYear25kCliff": {
+        "field": "priorYearNetTurnoverEur",
+        "outputId": "kleinunternehmerEligible",
+        "evaluationDate": "2026-06-01",
+        "before": ["24999.99", true],
+        "at": ["25000.00", true],
+        "after": ["25000.01", false],
+        "basis": "§ 19 Abs. 1 UStG (JStG 2024 eff. 2025-01-01): prior-year net turnover <= €25,000.00 eligible; > €25,000.00 ineligible"
+      },
+      "currentYear100kCliff": {
+        "field": "currentYearNetTurnoverEur",
+        "outputId": "kleinunternehmerEligible",
+        "evaluationDate": "2026-06-01",
+        "before": ["99999.99", true],
+        "at": ["100000.00", true],
+        "after": ["100000.01", false],
+        "basis": "§ 19 Abs. 1 UStG (JStG 2024 eff. 2025-01-01): current-year net turnover <= €100,000.00 eligible; > €100,000.00 immediate switch to standard VAT"
+      },
+      "invoiceCrossing100kCliff": {
+        "field": "invoiceNetEur",
+        "outputId": "invoiceVatExempt",
+        "evaluationDate": "2026-06-01",
+        "before": ["49999.99", true],
+        "at": ["50000.00", true],
+        "after": ["50000.01", false],
+        "basis": "§ 19 Abs. 1 UStG: with €50,000 current turnover, invoice <= €50,000 stays VAT-exempt; €50,000.01 crosses €100,000 hard cap and triggers immediate standard VAT"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "Default exempt existing business", {}, {"kleinunternehmerEligible": true, "invoiceCrossesCap": false, "invoiceVatExempt": true, "appliedVatRateBps": 0, "invoiceVatEur": 0, "invoiceGrossEur": 100000, "remainingHeadroomEur": 5000000, "projectedHeadroomEur": 4900000, "projectedCurrentYearEur": 5100000, "currentLimitEur": 10000000, "smallInvoiceEligible": false}, "Prior 20k<=25k & current 50k<=100k; projected 51k<=100k -> VAT exempt 0%, gross 1000.00"],
+    ["O02", "LAW-SPEC Case 1: Prior 25000 exact, Current 80000", {"priorYearNetTurnoverEur": "25000.00", "currentYearNetTurnoverEur": "80000.00", "invoiceNetEur": "1000.00"}, {"kleinunternehmerEligible": true, "invoiceCrossesCap": false, "invoiceVatExempt": true, "appliedVatRateBps": 0, "invoiceVatEur": 0, "invoiceGrossEur": 100000, "remainingHeadroomEur": 2000000, "projectedHeadroomEur": 1900000}, "S1: prior 25000<=25000 & current 80000<=100000 -> eligible true"],
+    ["O03", "LAW-SPEC Case 2: Prior 25001 exceeds 25000 limit", {"priorYearNetTurnoverEur": "25001.00", "currentYearNetTurnoverEur": "40000.00", "invoiceNetEur": "1000.00", "standardVatRatePct": "19"}, {"kleinunternehmerEligible": false, "invoiceCrossesCap": false, "invoiceVatExempt": false, "appliedVatRateBps": 1900, "invoiceVatEur": 19000, "invoiceGrossEur": 119000, "remainingHeadroomEur": 0, "projectedHeadroomEur": 0}, "S1: prior 25001>25000 -> ineligible; 19% VAT on 1000.00 = 190.00, gross 1190.00"],
+    ["O04", "LAW-SPEC Case 3: Prior 20000, Current 100000 exact with 0 invoice", {"priorYearNetTurnoverEur": "20000.00", "currentYearNetTurnoverEur": "100000.00", "invoiceNetEur": "0.00"}, {"kleinunternehmerEligible": true, "invoiceCrossesCap": false, "invoiceVatExempt": true, "appliedVatRateBps": 0, "invoiceVatEur": 0, "invoiceGrossEur": 0, "remainingHeadroomEur": 0, "projectedHeadroomEur": 0, "smallInvoiceEligible": false}, "S1: current 100000<=100000 exact -> eligible true, headroom 0"],
+    ["O05", "LAW-SPEC Case 4: Prior 20000, Current 100001 exceeds 100000 cap", {"priorYearNetTurnoverEur": "20000.00", "currentYearNetTurnoverEur": "100001.00", "invoiceNetEur": "1000.00", "standardVatRatePct": "19"}, {"kleinunternehmerEligible": false, "invoiceCrossesCap": false, "invoiceVatExempt": false, "appliedVatRateBps": 1900, "invoiceVatEur": 19000, "invoiceGrossEur": 119000, "remainingHeadroomEur": 0, "projectedHeadroomEur": 0}, "S2: current 100001>100000 -> ineligible; 19% VAT = 190.00, gross 1190.00"],
+    ["O06", "LAW-SPEC Case 5: Standard 19% VAT on 1000 net when ineligible", {"priorYearNetTurnoverEur": "25000.01", "currentYearNetTurnoverEur": "10000.00", "invoiceNetEur": "1000.00", "standardVatRatePct": "19"}, {"kleinunternehmerEligible": false, "invoiceVatExempt": false, "appliedVatRateBps": 1900, "invoiceVatEur": 19000, "invoiceGrossEur": 119000}, "S1: 1000.00 * 19% = 190.00 VAT, 1190.00 gross"],
+    ["O07", "Prior cliff +1 cent (25000.01)", {"priorYearNetTurnoverEur": "25000.01", "currentYearNetTurnoverEur": "0.00", "invoiceNetEur": "500.00", "standardVatRatePct": "19"}, {"kleinunternehmerEligible": false, "invoiceVatExempt": false, "appliedVatRateBps": 1900, "invoiceVatEur": 9500, "invoiceGrossEur": 59500, "remainingHeadroomEur": 0}, "25000.01 > 25000.00 -> ineligible; 500 * 19% = 95.00"],
+    ["O08", "Prior cliff -1 cent (24999.99)", {"priorYearNetTurnoverEur": "24999.99", "currentYearNetTurnoverEur": "0.00", "invoiceNetEur": "500.00"}, {"kleinunternehmerEligible": true, "invoiceVatExempt": true, "appliedVatRateBps": 0, "invoiceVatEur": 0, "invoiceGrossEur": 50000, "remainingHeadroomEur": 10000000, "projectedHeadroomEur": 9950000}, "24999.99 <= 25000.00 -> eligible, headroom 100000.00"],
+    ["O09", "Current cliff +1 cent (100000.01) with small invoice", {"priorYearNetTurnoverEur": "20000.00", "currentYearNetTurnoverEur": "100000.01", "invoiceNetEur": "200.00", "standardVatRatePct": "19"}, {"kleinunternehmerEligible": false, "invoiceVatExempt": false, "appliedVatRateBps": 1900, "invoiceVatEur": 3800, "invoiceGrossEur": 23800, "smallInvoiceEligible": true}, "100000.01 > 100000.00 -> ineligible; 200*19%=38, gross 238<=250"],
+    ["O10", "Current 99999.99 + 0.01 invoice lands exactly on 100000.00", {"priorYearNetTurnoverEur": "20000.00", "currentYearNetTurnoverEur": "99999.99", "invoiceNetEur": "0.01"}, {"kleinunternehmerEligible": true, "invoiceCrossesCap": false, "invoiceVatExempt": true, "projectedCurrentYearEur": 10000000, "invoiceVatEur": 0, "invoiceGrossEur": 1, "remainingHeadroomEur": 1, "projectedHeadroomEur": 0, "smallInvoiceEligible": true}, "99999.99 + 0.01 = 100000.00 <= 100000.00 -> stays exempt"],
+    ["O11", "Real-time crossing invoice triggers immediate 19% VAT", {"priorYearNetTurnoverEur": "20000.00", "currentYearNetTurnoverEur": "99500.00", "invoiceNetEur": "1000.00", "standardVatRatePct": "19"}, {"kleinunternehmerEligible": true, "invoiceCrossesCap": true, "invoiceVatExempt": false, "appliedVatRateBps": 1900, "invoiceVatEur": 19000, "invoiceGrossEur": 119000, "remainingHeadroomEur": 50000, "projectedHeadroomEur": 0, "projectedCurrentYearEur": 10050000}, "JStG 2024: 99500+1000=100500>100000 -> crossing invoice taxed at 19%"],
+    ["O12", "Real-time crossing by 0.01 at 100000.00", {"priorYearNetTurnoverEur": "20000.00", "currentYearNetTurnoverEur": "100000.00", "invoiceNetEur": "0.01", "standardVatRatePct": "19"}, {"kleinunternehmerEligible": true, "invoiceCrossesCap": true, "invoiceVatExempt": false, "appliedVatRateBps": 1900, "invoiceVatEur": 0, "invoiceGrossEur": 1, "remainingHeadroomEur": 0, "projectedHeadroomEur": 0}, "100000.00+0.01 crosses cap; roundHalfUp(1*1900/10000)=0"],
+    ["O13", "Real-time crossing with 7% reduced VAT", {"priorYearNetTurnoverEur": "15000.00", "currentYearNetTurnoverEur": "99000.00", "invoiceNetEur": "2000.00", "standardVatRatePct": "7"}, {"kleinunternehmerEligible": true, "invoiceCrossesCap": true, "invoiceVatExempt": false, "appliedVatRateBps": 700, "invoiceVatEur": 14000, "invoiceGrossEur": 214000, "remainingHeadroomEur": 100000, "projectedHeadroomEur": 0}, "99000+2000=101000>100000 -> crossing invoice taxed at 7% = 140.00"],
+    ["O14", "Ineligible business with 7% reduced VAT", {"priorYearNetTurnoverEur": "30000.00", "currentYearNetTurnoverEur": "10000.00", "invoiceNetEur": "1000.00", "standardVatRatePct": "7"}, {"kleinunternehmerEligible": false, "invoiceVatExempt": false, "appliedVatRateBps": 700, "invoiceVatEur": 7000, "invoiceGrossEur": 107000, "remainingHeadroomEur": 0}, "Prior 30k>25k -> 7% VAT on 1000.00 = 70.00, gross 1070.00"],
+    ["O15", "Founding year under 25000 cap", {"businessStatus": "founding_year", "priorYearNetTurnoverEur": "0.00", "currentYearNetTurnoverEur": "10000.00", "invoiceNetEur": "2000.00"}, {"currentLimitEur": 2500000, "kleinunternehmerEligible": true, "invoiceCrossesCap": false, "invoiceVatExempt": true, "appliedVatRateBps": 0, "invoiceVatEur": 0, "invoiceGrossEur": 200000, "remainingHeadroomEur": 1500000, "projectedHeadroomEur": 1300000}, "§ 19 Abs. 2 UStG: founding year cap 25000; 10k+2k=12k<=25k -> exempt"],
+    ["O16", "Founding year ignores prior-year input and lands on 25000 exact", {"businessStatus": "founding_year", "priorYearNetTurnoverEur": "50000.00", "currentYearNetTurnoverEur": "20000.00", "invoiceNetEur": "5000.00"}, {"currentLimitEur": 2500000, "kleinunternehmerEligible": true, "invoiceCrossesCap": false, "invoiceVatExempt": true, "invoiceVatEur": 0, "invoiceGrossEur": 500000, "remainingHeadroomEur": 500000, "projectedHeadroomEur": 0}, "Founding year ignores prior year; 20k+5k=25k exact -> exempt"],
+    ["O17", "Founding year exact 25000 current with 0 invoice", {"businessStatus": "founding_year", "priorYearNetTurnoverEur": "0.00", "currentYearNetTurnoverEur": "25000.00", "invoiceNetEur": "0.00"}, {"currentLimitEur": 2500000, "kleinunternehmerEligible": true, "invoiceCrossesCap": false, "invoiceVatExempt": true, "remainingHeadroomEur": 0, "projectedHeadroomEur": 0}, "Founding year 25000<=25000 exact -> eligible"],
+    ["O18", "Founding year current 25000.01 exceeds 25000 cap", {"businessStatus": "founding_year", "priorYearNetTurnoverEur": "0.00", "currentYearNetTurnoverEur": "25000.01", "invoiceNetEur": "1000.00", "standardVatRatePct": "19"}, {"currentLimitEur": 2500000, "kleinunternehmerEligible": false, "invoiceVatExempt": false, "appliedVatRateBps": 1900, "invoiceVatEur": 19000, "invoiceGrossEur": 119000, "remainingHeadroomEur": 0}, "Founding year 25000.01>25000 -> ineligible, 19% VAT = 190.00"],
+    ["O19", "Founding year real-time crossing invoice at 19%", {"businessStatus": "founding_year", "priorYearNetTurnoverEur": "0.00", "currentYearNetTurnoverEur": "24000.00", "invoiceNetEur": "1500.00", "standardVatRatePct": "19"}, {"currentLimitEur": 2500000, "kleinunternehmerEligible": true, "invoiceCrossesCap": true, "invoiceVatExempt": false, "appliedVatRateBps": 1900, "invoiceVatEur": 28500, "invoiceGrossEur": 178500, "remainingHeadroomEur": 100000, "projectedHeadroomEur": 0}, "Founding year 24k+1.5k=25.5k>25k -> crossing invoice taxed at 19% = 285.00"],
+    ["O20", "Founding year real-time crossing invoice at 7%", {"businessStatus": "founding_year", "priorYearNetTurnoverEur": "0.00", "currentYearNetTurnoverEur": "24500.00", "invoiceNetEur": "600.00", "standardVatRatePct": "7"}, {"currentLimitEur": 2500000, "kleinunternehmerEligible": true, "invoiceCrossesCap": true, "invoiceVatExempt": false, "appliedVatRateBps": 700, "invoiceVatEur": 4200, "invoiceGrossEur": 64200, "remainingHeadroomEur": 50000, "projectedHeadroomEur": 0}, "Founding year 24.5k+0.6k=25.1k>25k -> crossing invoice taxed at 7% = 42.00"],
+    ["O21", "HALF_UP rounding 19% exact half-cent (0.50 -> 0.10)", {"priorYearNetTurnoverEur": "30000.00", "currentYearNetTurnoverEur": "0.00", "invoiceNetEur": "0.50", "standardVatRatePct": "19"}, {"invoiceVatEur": 10, "invoiceGrossEur": 60, "smallInvoiceEligible": true}, "50*1900/10000=9.5 -> HALF_UP 10 cents, gross 60 cents"],
+    ["O22", "HALF_UP rounding 19% below half-cent (0.12 -> 0.02)", {"priorYearNetTurnoverEur": "30000.00", "currentYearNetTurnoverEur": "0.00", "invoiceNetEur": "0.12", "standardVatRatePct": "19"}, {"invoiceVatEur": 2, "invoiceGrossEur": 14, "smallInvoiceEligible": true}, "12*1900/10000=2.28 -> 2 cents, gross 14 cents"],
+    ["O23", "HALF_UP rounding 7% exact half-cent (0.50 -> 0.04)", {"priorYearNetTurnoverEur": "30000.00", "currentYearNetTurnoverEur": "0.00", "invoiceNetEur": "0.50", "standardVatRatePct": "7"}, {"invoiceVatEur": 4, "invoiceGrossEur": 54, "smallInvoiceEligible": true}, "50*700/10000=3.5 -> HALF_UP 4 cents, gross 54 cents"],
+    ["O24", "HALF_UP rounding 7% on 123.45", {"priorYearNetTurnoverEur": "30000.00", "currentYearNetTurnoverEur": "0.00", "invoiceNetEur": "123.45", "standardVatRatePct": "7"}, {"invoiceVatEur": 864, "invoiceGrossEur": 13209, "smallInvoiceEligible": true}, "12345*700/10000=864.15 -> 864 cents, gross 13209 cents"],
+    ["O25", "HALF_UP rounding 19% on 123.45", {"priorYearNetTurnoverEur": "30000.00", "currentYearNetTurnoverEur": "0.00", "invoiceNetEur": "123.45", "standardVatRatePct": "19"}, {"invoiceVatEur": 2346, "invoiceGrossEur": 14691, "smallInvoiceEligible": true}, "12345*1900/10000=2345.55 -> 2346 cents, gross 14691 cents"],
+    ["O26", "Small invoice § 33 UStDV exact 250.00 exempt", {"priorYearNetTurnoverEur": "10000.00", "currentYearNetTurnoverEur": "10000.00", "invoiceNetEur": "250.00"}, {"invoiceGrossEur": 25000, "smallInvoiceEligible": true}, "250.00 gross <= 250.00 -> smallInvoiceEligible true"],
+    ["O27", "Small invoice § 33 UStDV 250.01 exempt exceeds cap", {"priorYearNetTurnoverEur": "10000.00", "currentYearNetTurnoverEur": "10000.00", "invoiceNetEur": "250.01"}, {"invoiceGrossEur": 25001, "smallInvoiceEligible": false}, "250.01 gross > 250.00 -> smallInvoiceEligible false"],
+    ["O28", "Small invoice § 33 UStDV exact 250.00 gross with 19% VAT", {"priorYearNetTurnoverEur": "30000.00", "currentYearNetTurnoverEur": "0.00", "invoiceNetEur": "210.08", "standardVatRatePct": "19"}, {"invoiceVatEur": 3992, "invoiceGrossEur": 25000, "smallInvoiceEligible": true}, "21008*1900/10000=3991.52 -> 3992; gross 25000 <= 25000"],
+    ["O29", "Small invoice § 33 UStDV 250.01 gross with 19% VAT", {"priorYearNetTurnoverEur": "30000.00", "currentYearNetTurnoverEur": "0.00", "invoiceNetEur": "210.09", "standardVatRatePct": "19"}, {"invoiceVatEur": 3992, "invoiceGrossEur": 25001, "smallInvoiceEligible": false}, "21009*1900/10000=3991.71 -> 3992; gross 25001 > 25000"],
+    ["O30", "Zero turnover and zero invoice", {"priorYearNetTurnoverEur": "0.00", "currentYearNetTurnoverEur": "0.00", "invoiceNetEur": "0.00"}, {"kleinunternehmerEligible": true, "invoiceVatExempt": true, "invoiceVatEur": 0, "invoiceGrossEur": 0, "remainingHeadroomEur": 10000000, "projectedHeadroomEur": 10000000, "smallInvoiceEligible": false}, "All zeros -> eligible, headroom 100k, smallInvoice false for 0"],
+    ["O31", "Both prior and current exceeded", {"priorYearNetTurnoverEur": "40000.00", "currentYearNetTurnoverEur": "120000.00", "invoiceNetEur": "5000.00", "standardVatRatePct": "19"}, {"kleinunternehmerEligible": false, "invoiceCrossesCap": false, "invoiceVatExempt": false, "appliedVatRateBps": 1900, "invoiceVatEur": 95000, "invoiceGrossEur": 595000, "remainingHeadroomEur": 0}, "Both limits exceeded -> 19% VAT = 950.00, gross 5950.00"],
+    ["O32", "High value invoice 500000.00 net at 19%", {"priorYearNetTurnoverEur": "50000.00", "currentYearNetTurnoverEur": "200000.00", "invoiceNetEur": "500000.00", "standardVatRatePct": "19"}, {"kleinunternehmerEligible": false, "invoiceVatExempt": false, "invoiceVatEur": 9500000, "invoiceGrossEur": 59500000}, "500000 * 19% = 95000.00 VAT, 595000.00 gross"],
+    ["O33", "Effective window start date 2025-01-01", {"priorYearNetTurnoverEur": "25000.00", "currentYearNetTurnoverEur": "50000.00", "invoiceNetEur": "1000.00"}, {"kleinunternehmerEligible": true, "invoiceVatExempt": true, "invoiceVatEur": 0, "invoiceGrossEur": 100000}, "JStG 2024 active start 2025-01-01", "2025-01-01"],
+    ["O34", "Effective window end date 2026-12-31", {"priorYearNetTurnoverEur": "25001.00", "currentYearNetTurnoverEur": "50000.00", "invoiceNetEur": "1000.00", "standardVatRatePct": "19"}, {"kleinunternehmerEligible": false, "invoiceVatExempt": false, "invoiceVatEur": 19000, "invoiceGrossEur": 119000}, "Active law window end 2026-12-31", "2026-12-31"]
+  ]
+}

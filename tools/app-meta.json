@@ -1,0 +1,32 @@
+{
+  "presets": {
+    "exemptStandard": {
+      "businessStatus": "existing",
+      "priorYearNetTurnoverEur": "20000.00",
+      "currentYearNetTurnoverEur": "50000.00",
+      "invoiceNetEur": "1000.00",
+      "standardVatRatePct": "19"
+    },
+    "priorExceeded": {
+      "businessStatus": "existing",
+      "priorYearNetTurnoverEur": "25001.00",
+      "currentYearNetTurnoverEur": "40000.00",
+      "invoiceNetEur": "1000.00",
+      "standardVatRatePct": "19"
+    },
+    "crossingCap": {
+      "businessStatus": "existing",
+      "priorYearNetTurnoverEur": "20000.00",
+      "currentYearNetTurnoverEur": "99500.00",
+      "invoiceNetEur": "1000.00",
+      "standardVatRatePct": "19"
+    },
+    "foundingYear": {
+      "businessStatus": "founding_year",
+      "priorYearNetTurnoverEur": "0.00",
+      "currentYearNetTurnoverEur": "18000.00",
+      "invoiceNetEur": "1000.00",
+      "standardVatRatePct": "19"
+    }
+  }
+}

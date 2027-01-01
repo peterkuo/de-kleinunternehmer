@@ -1,365 +1,217 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-region="DE">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Track German §19 UStG VAT-exemption revenue thresholds (25k/100k EUR) and print compliant §14 UStG invoices with mandatory §19 notice and optional SEPA QR. 100% local and offline.">
+  <meta name="theme-color" content="#345747">
+  <meta name="description" content="Offline calculator for Germany 2025/2026 § 19 UStG Kleinunternehmerregelung (€25,000 prior-year / €100,000 current-year hard cap, €25,000 founding year) with automatic 19% / 7% standard VAT fallback and § 33 UStDV small-invoice check.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="§19 Kleinunternehmer Rechner (DE)">
-  <meta property="og:description" content="Track German §19 UStG VAT-exemption revenue thresholds (25k/100k EUR) and print compliant §14 UStG invoices with optional SEPA QR.">
-  <title>§19 Rechner (DE)</title>
+  <meta property="og:title" content="§ 19 Kleinunternehmer Rechner Deutschland (2025/2026)">
+  <meta property="og:description" content="Offline calculator for German § 19 UStG thresholds (€25,000 / €100,000) and automatic 19% / 7% standard VAT fallback when ineligible or crossing the hard cap.">
+  <title>§ 19 Kleinunternehmer Rechner Deutschland (2025/2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
-  <script defer src="./qr.js"></script>
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
-  <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
-    <p data-text="fatalMessage">Ein unerwarteter Fehler ist aufgetreten. Ihre Daten bleiben lokal.</p>
-    <button id="fatalRecoverBtn" type="button" data-text="fatalRecover">Einstellungen zurücksetzen &amp; neu laden</button>
-  </div>
-
-  <main>
-    <header class="app-header">
+  <a class="skip-link" href="#main" data-text="skipToMain">Zum Rechner springen</a>
+  <main id="main">
+    <header class="topbar">
       <div class="brand">
-        <strong data-text="appTitle">§19 Rechner</strong>
-        <span class="region-pill" dir="ltr">DE</span>
-        <small class="meta-ver" dir="ltr"><span id="version"></span> <span class="byline">by TaiOne</span></small>
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M7 8h10M7 12h10M7 16h6" fill="none"></path>
+          </svg>
+          <strong data-text="appName">§ 19 Kleinunternehmer (DE)</strong>
+        </div>
+        <span class="sub" data-text="appSub">Deutschland · § 19 UStG 2025/2026 · €25.000 / €100.000 · 19 % / 7 % USt</span>
       </div>
-      <button id="help" type="button" aria-label="Hilfe &amp; Einstellungen" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">Sprache</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="de" selected>Deutsch</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="de-kleinunternehmer-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline-Version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Info</button>
+      </div>
     </header>
 
-    <nav class="tabs" role="tablist" aria-label="Ansichten">
-      <button id="tabThresholds" type="button" role="tab" aria-selected="true" aria-controls="panelThresholds" data-text="tabThresholds">§19 Grenzen</button>
-      <button id="tabInvoice" type="button" role="tab" aria-selected="false" aria-controls="panelInvoice" data-text="tabInvoice">Rechnung</button>
-      <button id="tabPreview" type="button" role="tab" aria-selected="false" aria-controls="panelPreview" data-text="tabPreview">Vorschau</button>
-    </nav>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">§ 19 UStG (JStG 2024, 2025–2026): €25.000 Vorjahr · €100.000 laufendes Jahr (Gründungsjahr €25.000) · Sofortige Regelbesteuerung 19 % / 7 % bei Überschreitung</span>
+    </div>
 
-    <div class="workspace">
-      <div class="left-col">
-        <section id="panelThresholds" class="panel is-active" aria-labelledby="tabThresholds">
-          <div class="card status-card" id="statusCard">
-            <div class="status-head">
-              <div>
-                <h1 class="card-title" data-text="statusTitle">Kleinunternehmer-Status</h1>
-                <p class="region-note" data-text="regionTag">Nur für Deutschland (§ 19 &amp; § 14 UStG)</p>
-              </div>
-              <span id="statusBadge" class="status-badge is-active" data-text="statusActive">§19 aktiv</span>
-            </div>
-            <p id="statusVerdict" class="verdict"></p>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-            <div class="mode-switch" role="group" aria-labelledby="modeLabel">
-              <span id="modeLabel" class="sr-only" data-text="modeLabel">Unternehmensstatus</span>
-              <button id="modeExisting" type="button" class="seg-btn is-selected" data-text="modeExisting">Bestandsunternehmen (25k / 100k €)</button>
-              <button id="modeStartup" type="button" class="seg-btn" data-text="modeStartup">Gründungsjahr (max. 25k €)</button>
-            </div>
+    <section class="mobile-summary-strip" aria-label="Kleinunternehmer Summary">
+      <div class="ms-item"><span data-text="msGross">Brutto</span><strong id="msGrossVal">€ 1.000,00</strong></div>
+      <div class="ms-item"><span data-text="msVat">USt</span><strong id="msVatVal">€ 0,00</strong></div>
+      <div class="ms-item"><span data-text="msHeadroom">Restlimit</span><strong id="msHeadroomVal">€ 49.000,00</strong></div>
+    </section>
 
-            <div class="meters">
-              <div class="meter-row" id="priorMeterRow">
-                <div class="meter-top">
-                  <label for="priorRevenue" data-text="priorYearLabel">Vorjahresumsatz (Netto, EUR)</label>
-                  <span id="priorMeta" class="tabular" dir="ltr">0,00 € / 25.000,00 €</span>
-                </div>
-                <div class="input-bar-row">
-                  <input id="priorRevenue" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" dir="ltr">
-                  <span id="priorHeadroom" class="headroom tabular" dir="ltr"></span>
-                </div>
-                <div class="bar-track" aria-hidden="true"><div id="priorBar" class="bar-fill"></div></div>
-              </div>
-
-              <div class="meter-row">
-                <div class="meter-top">
-                  <label for="baseRevenue" data-text="baseRevenueLabel">Bisheriger Jahresumsatz (Netto, EUR)</label>
-                  <span id="currentMeta" class="tabular" dir="ltr">0,00 € / 100.000,00 €</span>
-                </div>
-                <div class="input-bar-row">
-                  <input id="baseRevenue" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" dir="ltr">
-                  <span id="currentHeadroom" class="headroom tabular" dir="ltr"></span>
-                </div>
-                <div class="bar-track" aria-hidden="true">
-                  <div id="currentBar" class="bar-fill"></div>
-                  <div id="draftBar" class="bar-draft"></div>
-                </div>
-                <div class="sub-totals tabular">
-                  <span><span data-text="ledgerSumLabel">Gebuchte Rechnungen</span>: <strong id="ledgerSumValue" dir="ltr">0,00 €</strong></span>
-                  <span><span data-text="withInvoiceLabel">Mit aktueller Rechnung</span>: <strong id="projectedValue" dir="ltr">0,00 €</strong></span>
-                </div>
-              </div>
-            </div>
-
-            <div class="primary-actions">
-              <button id="createInvoiceCta" type="button" class="btn-primary" data-text="createInvoiceCta">Rechnung erstellen</button>
-              <button id="loadSampleBtn" type="button" class="btn-secondary" data-text="loadSample">Beispiel laden</button>
-            </div>
-          </div>
-
-          <div class="card ledger-card">
-            <div class="ledger-head">
-              <h2 class="card-subtitle" data-text="ledgerTitle">Einnahmen-Log (lokal)</h2>
-              <button id="clearLedgerBtn" type="button" class="btn-ghost-danger" data-text="clearLedger" disabled>Log leeren</button>
-            </div>
-            <p id="ledgerEmpty" class="muted" data-text="ledgerEmpty">Noch keine gebuchten Rechnungen. Über „Im Tracker buchen“ erfassen.</p>
-            <ul id="ledgerList" class="ledger-list"></ul>
-          </div>
-
-          <p class="disclaimer" data-text="disclaimer"></p>
-        </section>
-
-        <section id="panelInvoice" class="panel" aria-labelledby="tabInvoice">
-          <div class="card form-card">
-            <details open class="form-sec">
-              <summary data-text="secSender">1. Absender (Leistender Unternehmer)</summary>
-              <div class="grid-2">
-                <label class="field span-2">
-                  <span data-text="senderName">Name / Firma</span>
-                  <input id="senderName" type="text" autocomplete="organization">
-                </label>
-                <label class="field">
-                  <span data-text="senderStreet">Straße &amp; Hausnummer</span>
-                  <input id="senderStreet" type="text" autocomplete="street-address">
-                </label>
-                <label class="field">
-                  <span data-text="senderCity">PLZ &amp; Ort</span>
-                  <input id="senderCity" type="text" autocomplete="postal-code">
-                </label>
-                <label class="field span-2">
-                  <span data-text="senderTaxId">Steuernummer oder USt-IdNr.</span>
-                  <input id="senderTaxId" type="text" autocomplete="off" dir="ltr">
-                </label>
-              </div>
-            </details>
-
-            <details open class="form-sec">
-              <summary data-text="secRecipient">2. Empfänger (Kunde)</summary>
-              <div class="grid-2">
-                <label class="field span-2">
-                  <span data-text="recipientName">Name / Firma</span>
-                  <input id="recipientName" type="text" autocomplete="off">
-                </label>
-                <label class="field">
-                  <span data-text="recipientStreet">Straße &amp; Hausnummer</span>
-                  <input id="recipientStreet" type="text" autocomplete="off">
-                </label>
-                <label class="field">
-                  <span data-text="recipientCity">PLZ &amp; Ort</span>
-                  <input id="recipientCity" type="text" autocomplete="off">
-                </label>
-              </div>
-              <p id="smallInvoiceHint" class="hint-note" data-text="smallInvoiceHint" hidden></p>
-            </details>
-
-            <details open class="form-sec">
-              <summary data-text="secMeta">3. Rechnungsdaten</summary>
-              <div class="grid-2">
-                <label class="field">
-                  <span data-text="invNumber">Rechnungsnummer</span>
-                  <input id="invNumber" type="text" autocomplete="off" dir="ltr">
-                </label>
-                <label class="field">
-                  <span data-text="invDate">Rechnungsdatum</span>
-                  <input id="invDate" type="date" dir="ltr">
-                </label>
-                <label class="field">
-                  <span data-text="invServiceDate">Leistungsdatum / -zeitraum</span>
-                  <input id="invServiceDate" type="text" autocomplete="off" dir="ltr">
-                </label>
-                <label class="field">
-                  <span data-text="invTerms">Zahlungsziel</span>
-                  <input id="invTerms" type="text" autocomplete="off">
-                </label>
-                <label class="field span-2">
-                  <span data-text="invNoticePreset">§19-Pflichthinweis</span>
-                  <select id="invNoticePreset">
-                    <option value="0" data-text="noticeOpt1"></option>
-                    <option value="1" data-text="noticeOpt2"></option>
-                    <option value="2" data-text="noticeOpt3"></option>
-                  </select>
-                </label>
-              </div>
-            </details>
-
-            <details open class="form-sec">
-              <summary data-text="secItems">4. Leistungen (Positionen)</summary>
-              <div id="itemsList" class="items-list"></div>
-              <div class="items-footer">
-                <button id="addItemBtn" type="button" class="btn-secondary" data-text="addItem">Position hinzufügen</button>
-                <div class="net-sum tabular">
-                  <span data-text="netSumLabel">Gesamtbetrag (0 % USt.)</span>:
-                  <strong id="formTotal" dir="ltr">0,00 €</strong>
-                </div>
-              </div>
-            </details>
-
-            <details open class="form-sec">
-              <summary data-text="secSepa">5. SEPA-QR-Code / GiroCode (optional)</summary>
-              <label class="check-row">
-                <input id="sepaEnabled" type="checkbox">
-                <span data-text="sepaEnable">SEPA-QR-Code (GiroCode EPC069-12) auf Rechnung anzeigen</span>
-              </label>
-              <div id="sepaFields" class="grid-2">
-                <label class="field span-2">
-                  <span data-text="sepaHolder">Kontoinhaber (leer = Absender)</span>
-                  <input id="sepaHolder" type="text" autocomplete="off">
-                </label>
-                <label class="field span-2">
-                  <span data-text="sepaIban">IBAN</span>
-                  <input id="sepaIban" type="text" autocomplete="off" placeholder="DE89 3704 0044 0532 0130 00" dir="ltr">
-                  <small id="ibanStatus" class="iban-status"></small>
-                </label>
-                <label class="field">
-                  <span data-text="sepaBic">BIC (optional im EWR)</span>
-                  <input id="sepaBic" type="text" autocomplete="off" dir="ltr">
-                </label>
-                <label class="field">
-                  <span data-text="sepaRef">Verwendungszweck (leer = Rechnungsnr.)</span>
-                  <input id="sepaRef" type="text" autocomplete="off">
-                </label>
-              </div>
-            </details>
-          </div>
-        </section>
-      </div>
-
-      <section id="panelPreview" class="panel right-col" aria-labelledby="tabPreview">
-        <div class="preview-actions">
-          <button id="printBtn" type="button" class="btn-primary" data-text="printPdf">Drucken / PDF</button>
-          <button id="bookBtn" type="button" class="btn-secondary" data-text="bookInvoice">Im Tracker buchen</button>
-          <button id="copyNoticeBtn" type="button" class="btn-secondary" data-text="copyNotice">§19-Hinweis kopieren</button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Umsatzgrenzen &amp; Rechnung (2025/2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Zurücksetzen</button>
         </div>
 
-        <article id="invoiceSheet" class="invoice-sheet" aria-label="Rechnungsvorschau">
-          <div class="inv-top">
-            <div class="inv-sender-block">
-              <div id="docSenderName" class="inv-sender-name"></div>
-              <div id="docSenderAddr" class="inv-sender-addr"></div>
-            </div>
-            <div class="inv-title-block">
-              <div class="inv-heading" data-text="docInvoiceHeading">RECHNUNG</div>
-              <dl class="inv-meta-dl tabular">
-                <div><dt data-text="docNumber">Rechnungs-Nr.</dt><dd id="docInvNumber" dir="ltr"></dd></div>
-                <div><dt data-text="docDate">Rechnungsdatum</dt><dd id="docInvDate" dir="ltr"></dd></div>
-                <div><dt data-text="docServiceDate">Leistungsdatum</dt><dd id="docServiceDate" dir="ltr"></dd></div>
-                <div id="docTaxRow"><dt data-text="docTaxId">Steuernummer</dt><dd id="docTaxId" dir="ltr"></dd></div>
-              </dl>
-            </div>
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="exemptStandard" data-text="presetExempt">Steuerfrei (€20k / €50k)</button>
+          <button type="button" class="chip" data-preset="priorExceeded" data-text="presetPriorOver">Vorjahr &gt; €25.000 (19 %)</button>
+          <button type="button" class="chip" data-preset="crossingCap" data-text="presetCrossing">€100k-Überschreitung</button>
+          <button type="button" class="chip" data-preset="foundingYear" data-text="presetFounding">Gründungsjahr (€25k)</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="businessStatus" data-text="lblStatus">Unternehmensstatus (§ 19 Abs. 1 / Abs. 2 UStG)</label>
+            <select id="businessStatus" name="businessStatus">
+              <option value="existing" data-text="optExisting" selected>Bestandsunternehmen (€25.000 Vorjahr / €100.000 laufendes Jahr)</option>
+              <option value="founding_year" data-text="optFounding">Gründungsjahr (einmalig €25.000 laufendes Jahr, ohne Hochrechnung)</option>
+            </select>
+            <small class="hint" data-text="hintStatus">Im Gründungsjahr gilt ausschließlich die €25.000-Grenze für das laufende Kalenderjahr (§ 19 Abs. 2 UStG).</small>
           </div>
-
-          <div class="inv-recipient-block">
-            <div id="docReturnLine" class="inv-return-line"></div>
-            <div id="docRecipientName" class="inv-recipient-name"></div>
-            <div id="docRecipientAddr" class="inv-recipient-addr"></div>
+          <div class="field">
+            <label for="priorYearNetTurnoverEur" data-text="lblPrior">Vorjahres-Nettoumsatz (EUR)</label>
+            <input id="priorYearNetTurnoverEur" name="priorYearNetTurnoverEur" type="text" inputmode="decimal" autocomplete="off" value="20000.00">
+            <small class="hint" data-text="hintPrior">Nettoumsatz im Vorjahr (Grenze ≤ €25.000,00; ohne Tausenderpunkte).</small>
           </div>
-
-          <table class="inv-table">
-            <thead>
-              <tr>
-                <th data-text="docColDesc">Leistung / Beschreibung</th>
-                <th class="num" data-text="docColQty">Menge</th>
-                <th class="num" data-text="docColUnit">Einzelpreis</th>
-                <th class="num" data-text="docColTotal">Gesamt</th>
-              </tr>
-            </thead>
-            <tbody id="docItemsBody"></tbody>
-          </table>
-
-          <div class="inv-totals tabular">
-            <div class="inv-vat-row"><span data-text="docVatZero">Umsatzsteuer (0 %)</span><span dir="ltr">0,00 €</span></div>
-            <div class="inv-grand-row"><strong data-text="docTotal">Rechnungsbetrag</strong><strong id="docTotal" dir="ltr">0,00 €</strong></div>
+          <div class="field">
+            <label for="currentYearNetTurnoverEur" data-text="lblCurrent">Laufendes Jahr bisher netto (EUR)</label>
+            <input id="currentYearNetTurnoverEur" name="currentYearNetTurnoverEur" type="text" inputmode="decimal" autocomplete="off" value="50000.00">
+            <small class="hint" data-text="hintCurrent">Bisheriger Nettoumsatz im laufenden Jahr (harte Grenze €100.000,00 bzw. €25.000,00).</small>
           </div>
-
-          <p id="docNotice" class="inv-notice"></p>
-          <p id="docCrossWarning" class="inv-cross-warn" hidden></p>
-
-          <div class="inv-footer">
-            <div class="inv-pay-info">
-              <div id="docPayTermsWrap">
-                <strong data-text="docPayTerms">Zahlungsbedingungen</strong>: <span id="docPayTerms"></span>
-              </div>
-              <div id="docBankWrap" hidden>
-                <strong data-text="docBankDetails">Bankverbindung</strong>: <span id="docBankInfo" dir="ltr"></span>
-              </div>
-            </div>
-            <div id="docQrWrap" class="inv-qr-wrap" hidden>
-              <div id="docQrBox" class="inv-qr-box" aria-hidden="true"></div>
-              <span class="inv-qr-caption" data-text="docQrCaption">GiroCode (EPC069-12)</span>
-            </div>
+          <div class="field">
+            <label for="invoiceNetEur" data-text="lblInvoice">Aktuelle Rechnung netto (EUR)</label>
+            <input id="invoiceNetEur" name="invoiceNetEur" type="text" inputmode="decimal" autocomplete="off" value="1000.00">
+            <small class="hint" data-text="hintInvoice">Nettobetrag der aktuellen Rechnung zur Echtzeit-Prüfung und USt-Berechnung.</small>
           </div>
-        </article>
+          <div class="field">
+            <label for="standardVatRatePct" data-text="lblVatRate">Regel-USt-Satz bei Wegfall (§ 12 UStG)</label>
+            <select id="standardVatRatePct" name="standardVatRatePct">
+              <option value="19" data-text="optVat19" selected>19 % Regelsteuersatz</option>
+              <option value="7" data-text="optVat7">7 % ermäßigter Steuersatz</option>
+            </select>
+            <small class="hint" data-text="hintVatRate">Wird automatisch angewendet, wenn § 19 nicht gilt oder diese Rechnung die Grenze überschreitet.</small>
+          </div>
+        </div>
+
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">In diesem Browser speichern</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Gespeicherte Daten löschen</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Löschen bestätigen?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Abbrechen</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">§ 19 Prüfung &amp; Rechnungsbetrag</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Kopieren</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">CSV-Export</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Teilen</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">A4 drucken</button>
+          </div>
+        </div>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiGross">Rechnungsbetrag brutto</span>
+            <strong id="kpiGrossVal" class="kpi-value">€ 1.000,00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiVat">Umsatzsteuer (USt)</span>
+            <strong id="kpiVatVal" class="kpi-value">€ 0,00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiRate">Angewandter USt-Satz</span>
+            <strong id="kpiRateVal" class="kpi-value">0 %</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiHeadroom">Restlimit nach Rechnung</span>
+            <strong id="kpiHeadroomVal" class="kpi-value">€ 49.000,00</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Gesetzliche Berechnungsdetails (§ 19 UStG 2025/2026)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowEligibility">§ 19 Status vor Rechnung</dt><dd id="rowEligibilityVal">—</dd></div>
+            <div><dt data-text="rowInvoiceExempt">Rechnungsbehandlung</dt><dd id="rowInvoiceExemptVal">—</dd></div>
+            <div><dt data-text="rowCurrentLimit">Grenze laufendes Jahr</dt><dd id="rowCurrentLimitVal">—</dd></div>
+            <div><dt data-text="rowProjected">Prognose Jahresumsatz (inkl. Rechnung)</dt><dd id="rowProjectedVal">—</dd></div>
+            <div><dt data-text="rowHeadroomBefore">Restlimit vor Rechnung</dt><dd id="rowHeadroomBeforeVal">—</dd></div>
+            <div><dt data-text="rowVatAmount">Umsatzsteuer auf Rechnung</dt><dd id="rowVatAmountVal">—</dd></div>
+            <div><dt data-text="rowSmallInvoice">§ 33 UStDV Kleinbetragsrechnung (≤ €250)</dt><dd id="rowSmallInvoiceVal">—</dd></div>
+            <div><dt data-text="rowNotice">Rechnungshinweis</dt><dd id="rowNoticeVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Zwischenablage blockiert — Text unten markieren und kopieren:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Schließen</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
       </section>
     </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Rechtsgrundlagen (2025/2026) &amp; Grenzen</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.gesetze-im-internet.de/ustg_1980/__19.html" target="_blank" rel="noopener noreferrer">Gesetze im Internet (BMJ / BMF) — § 19 UStG Besteuerung der Kleinunternehmer (€25.000 / €100.000)</a></li>
+        <li><a href="https://www.bundesfinanzministerium.de/" target="_blank" rel="noopener noreferrer">Bundesministerium der Finanzen (BMF) — Jahressteuergesetz 2024 (Neuregelung ab 01.01.2025)</a></li>
+      </ul>
+    </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog" class="dialog-head">
-      <h2 id="guide" data-text="help">Hilfe &amp; Einstellungen</h2>
-      <button id="close" aria-label="Schließen">×</button>
-    </form>
-
-    <div class="dialog-controls">
-      <label class="lang-wrap">
-        <span class="sr-only" data-text="language">Sprache</span>
-        <select id="language" aria-label="Language"></select>
-      </label>
-      <button id="shareBtn" type="button" class="btn-secondary" data-text="shareTool">Tool teilen</button>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Info</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Schließen</button>
     </div>
-
-    <div class="guide-body">
-      <h3 data-text="guideTitle">Kurzanleitung (Deutschland)</h3>
-      <p data-text-html="guideSection1"></p>
-      <p data-text-html="guideSection2"></p>
-      <p data-text-html="guideSection3"></p>
-      <p class="disclaimer" data-text="disclaimer"></p>
-      <div class="danger-zone">
-        <button id="resetAllBtn" type="button" class="btn-ghost-danger" data-text="resetAll">Alle lokalen Daten zurücksetzen</button>
-      </div>
-    </div>
-
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>de-kleinunternehmer-ustg19-2026</code> · <span id="activeVersion">v002</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Updates suchen und installieren</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="de-kleinunternehmer.html">
-      <span data-text="download">HTML für die Offline-Nutzung laden</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Versionsverlauf</summary>
-      <div class="current-version"><span data-text="pastCurrent">Aktuelle Version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Alle Versionen anzeigen</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatische Online-Updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Nach Updates suchen</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Weitere Apps von TaiOne ansehen ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=de-kleinunternehmer&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Problem melden / Vorschlag / Wunsch</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Rückgängig</button>
-  </div>
 </body>
 </html>

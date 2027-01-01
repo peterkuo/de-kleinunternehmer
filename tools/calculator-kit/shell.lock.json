@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "de-kleinunternehmer",
+  "defaultLang": "de",
+  "accent": "#345747",
+  "accentSoft": "#e7f0ea",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "65917216cee9eae245115f85d8ebc296bd8eddd9d82f52f54196c1939cb5d915",
+    "site.js": "6ba3e5365b9c4e9684ebb4952316ea7d9cbb2fdde9058b886f21f0c7cf875382",
+    "download.js": "7b51596a78b80b4eff71bd2c10c54b6572dd51cbe977eaf1aac715bd5d1c9edd",
+    "style.css": "b87def90dacdd34917e3a63bb4f97e6fead9c1a761a0cce22a710b96d6b68ae5"
+  }
+}
